@@ -34,6 +34,7 @@ from openlp.core.lib.mediamanageritem import MediaManagerItem
 from openlp.core.lib.plugin import StringContent
 from openlp.core.lib.ui import create_widget_action, critical_error_message_box
 from openlp.core.ui.folders import AddFolderForm, ChooseFolderForm
+from openlp.core.ui.folderselectform import FolderSelectForm
 from openlp.core.ui.icons import UiIcons
 from openlp.core.widgets.views import TreeWidgetWithDnD
 
@@ -47,6 +48,7 @@ class FolderLibraryItem(MediaManagerItem):
         self.manager = self.plugin.manager
         self.choose_folder_form = ChooseFolderForm(self, self.manager, folder_class)
         self.add_folder_form = AddFolderForm(self, self.manager, folder_class)
+        self.folder_select_form = FolderSelectForm(self)
         self.folder_class = folder_class
         self.item_class = item_class
 
@@ -73,6 +75,7 @@ class FolderLibraryItem(MediaManagerItem):
         """
         self.add_folder_action.setText(UiStrings().AddFolder)
         self.add_folder_action.setToolTip(UiStrings().AddFolderDot)
+        self.add_folder_fuzzy_action.setToolTip(UiStrings().AddFolderFuzzy)
 
     def create_item_from_id(self, item_id: Any):
         """
@@ -105,6 +108,39 @@ class FolderLibraryItem(MediaManagerItem):
             else:
                 critical_error_message_box(
                     message=translate('OpenLP.FolderLibraryItem', 'Could not add the new folder.'))
+
+    def on_add_folder_fuzzy_click(self):
+        """
+        Called to add a new folder
+        """
+        Item = self.item_class
+
+        result = self.folder_select_form.exec()
+        if result:
+            selected_path = Path(self.folder_select_form.selected_path())
+            new_folder = self.folder_class(parent_id=None, name=selected_path.name)
+            if self.manager.save_object(new_folder):
+                self.load_list(self.manager.get_all_objects(Item, order_by_ref=Item.file_path))
+            else:
+                critical_error_message_box(
+                    message=translate('OpenLP.FolderLibraryItem', 'Could not add the new folder.'))
+
+            file_list = list(selected_path.rglob("**/*"))
+            for file_entry in file_list:
+                item = self.file_to_item(file_entry)
+                item.folder_id = new_folder.id
+                self.manager.save_object(item)
+
+
+            self.load_list(self.manager.get_all_objects(
+                self.item_class, order_by_ref=self.item_class.file_path), target_folder=new_folder)
+
+            tree_items = self.list_view.findItems(selected_path.name, QtCore.Qt.MatchFlag.MatchExactly)
+            if len(tree_items) > 0:
+                new_item = tree_items[0]
+                new_item.setExpanded(False)
+                self.add_to_service(new_item)
+
 
     def on_delete_click(self):
         """
@@ -230,6 +266,9 @@ class FolderLibraryItem(MediaManagerItem):
         """
         self.add_folder_action = self.toolbar.add_toolbar_action(
             'add_folder_action', icon=UiIcons().folder, triggers=self.on_add_folder_click)
+
+        self.add_folder_fuzzy_action = self.toolbar.add_toolbar_action(
+            'add_folder_fuzzy_action', icon=UiIcons().folder, triggers=self.on_add_folder_fuzzy_click)
 
     def add_sub_folders(self, folder_list: List[QtWidgets.QTreeWidgetItem], parent_id: Optional[int] = None):
         """

@@ -112,6 +112,8 @@ class ImageMediaItem(FolderLibraryItem):
         create_widget_action(self.list_view, separator=True)
         create_widget_action(self.list_view, text=UiStrings().AddFolder, icon=UiIcons().folder,
                              triggers=self.on_add_folder_click)
+        create_widget_action(self.list_view, text=UiStrings().AddFolderFuzzy, icon=UiIcons().search,
+                             triggers=self.on_add_folder_fuzzy_click)
         create_widget_action(self.list_view, text=translate('ImagePlugin', 'Add new image(s)'),
                              icon=UiIcons().open, triggers=self.on_file_click)
         create_widget_action(self.list_view, separator=True)
