@@ -126,9 +126,9 @@ class FolderLibraryItem(MediaManagerItem):
                 critical_error_message_box(
                     message=translate('OpenLP.FolderLibraryItem', 'Could not add the new folder.'))
 
-            supported_formates = [bytes(format).decode("utf-8") 
+            supported_formates = [bytes(format).decode("utf-8")
                                   for format in QtGui.QImageReader.supportedImageFormats()]
-            
+
             file_list = list(selected_path.rglob("*"))
             for file_entry in file_list:
                 ext = file_entry.suffix.lower().replace(".", "")
@@ -146,7 +146,6 @@ class FolderLibraryItem(MediaManagerItem):
                     new_item = tree_items[0]
                     new_item.setExpanded(False)
                     self.add_to_service(new_item)
-
 
     def on_delete_click(self):
         """

@@ -93,7 +93,6 @@ class FolderSelectForm(QtWidgets.QDialog, Ui_FolderSelectDialog):
         self.set_start_path(".")
         self.edFolderInput.setFocus()
 
-
     def set_start_path(self, path):
         self.start_path = Path(path).resolve()
 
