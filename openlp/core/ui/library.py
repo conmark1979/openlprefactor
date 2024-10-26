@@ -115,6 +115,7 @@ class FolderLibraryItem(MediaManagerItem):
         """
         Item = self.item_class
 
+        self.folder_select_form.set_start_path(".")
         result = self.folder_select_form.exec()
         if result:
             selected_path = Path(self.folder_select_form.selected_path())
@@ -128,7 +129,7 @@ class FolderLibraryItem(MediaManagerItem):
             supported_formates = [bytes(format).decode("utf-8") 
                                   for format in QtGui.QImageReader.supportedImageFormats()]
             
-            file_list = list(selected_path.rglob("**/*"))
+            file_list = list(selected_path.rglob("*"))
             for file_entry in file_list:
                 ext = file_entry.suffix.lower().replace(".", "")
                 if ext in supported_formates:
@@ -139,11 +140,12 @@ class FolderLibraryItem(MediaManagerItem):
             self.load_list(self.manager.get_all_objects(
                 self.item_class, order_by_ref=self.item_class.file_path), target_folder=new_folder)
 
-            tree_items = self.list_view.findItems(selected_path.name, QtCore.Qt.MatchFlag.MatchExactly)
-            if len(tree_items) > 0:
-                new_item = tree_items[0]
-                new_item.setExpanded(False)
-                self.add_to_service(new_item)
+            if self.folder_select_form.add_to_service:
+                tree_items = self.list_view.findItems(selected_path.name, QtCore.Qt.MatchFlag.MatchExactly)
+                if len(tree_items) > 0:
+                    new_item = tree_items[0]
+                    new_item.setExpanded(False)
+                    self.add_to_service(new_item)
 
 
     def on_delete_click(self):

@@ -64,6 +64,8 @@ class FolderSelectForm(QtWidgets.QDialog, Ui_FolderSelectDialog):
                                                QtCore.Qt.WindowType.WindowCloseButtonHint)
         self.setupUi(self)
 
+        self.pbOK.clicked.connect(self.accept)
+
         def replace_widget(old_widget, new_widget_class):
             old_widget.close()
             new_widget = new_widget_class(self)
@@ -71,11 +73,11 @@ class FolderSelectForm(QtWidgets.QDialog, Ui_FolderSelectDialog):
             layout.replaceWidget(old_widget, new_widget)
             return new_widget
 
-        self.lineEdit = replace_widget(self.lineEdit, InterceptLineEdit)
-        self.lineEdit.on_down_key = lambda: self.listView.setFocus()
+        self.edFolderInput = replace_widget(self.edFolderInput, InterceptLineEdit)
+        self.edFolderInput.on_down_key = lambda: self.listView.setFocus()
 
         self.listView = replace_widget(self.listView, InterceptListView)
-        self.listView.on_up_key = lambda: self.lineEdit.setFocus() \
+        self.listView.on_up_key = lambda: self.edFolderInput.setFocus() \
             if self.listView.currentIndex().row() == 0 else None
 
         self.listView.on_enter_key = lambda: self.accept()
@@ -87,18 +89,22 @@ class FolderSelectForm(QtWidgets.QDialog, Ui_FolderSelectDialog):
         self.list_model = QStringListModel([])
         self.listView.setModel(self.list_model)
 
-        self.lineEdit.textEdited.connect(self.on_text_changed)
-        self.lineEdit.setFocus()
+        self.edFolderInput.textEdited.connect(self.on_text_changed)
         self.set_start_path(".")
+        self.edFolderInput.setFocus()
+
 
     def set_start_path(self, path):
-        self.start_path = Path(path)
-        self.lineEdit.setText(str(self.start_path))
+        self.start_path = Path(path).resolve()
+
+        self.lbBaseFolder.setText(str(self.start_path))
+        self.edFolderInput.setText("")
 
         self.available_folders = []
         for p in self.start_path.rglob("**/*"):
             if p.is_dir():
-                self.available_folders.append(str(p.resolve()))
+                rel_path = str(p.resolve().relative_to(self.start_path))
+                self.available_folders.append(rel_path)
         self.on_text_changed(path)
 
     def on_text_changed(self, text):
@@ -107,6 +113,8 @@ class FolderSelectForm(QtWidgets.QDialog, Ui_FolderSelectDialog):
         self.list_model.layoutChanged.emit()
 
     def selected_path(self):
-        return self.listView.currentIndex().data()
+        return self.start_path / Path(self.listView.currentIndex().data())
 
-
+    @property
+    def add_to_service(self):
+        return self.cbAddToService.isChecked()

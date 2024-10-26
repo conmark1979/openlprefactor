@@ -15,8 +15,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QDialog, QLineEdit, QListView,
-    QSizePolicy, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout,
+    QLabel, QLineEdit, QListView, QPushButton,
+    QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_FolderSelectDialog(object):
     def setupUi(self, FolderSelectDialog):
@@ -25,15 +26,41 @@ class Ui_FolderSelectDialog(object):
         FolderSelectDialog.resize(400, 300)
         self.verticalLayout = QVBoxLayout(FolderSelectDialog)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.lineEdit = QLineEdit(FolderSelectDialog)
-        self.lineEdit.setObjectName(u"lineEdit")
+        self.lbBaseFolder = QLabel(FolderSelectDialog)
+        self.lbBaseFolder.setObjectName(u"lbBaseFolder")
 
-        self.verticalLayout.addWidget(self.lineEdit)
+        self.verticalLayout.addWidget(self.lbBaseFolder)
+
+        self.edFolderInput = QLineEdit(FolderSelectDialog)
+        self.edFolderInput.setObjectName(u"edFolderInput")
+
+        self.verticalLayout.addWidget(self.edFolderInput)
 
         self.listView = QListView(FolderSelectDialog)
         self.listView.setObjectName(u"listView")
 
         self.verticalLayout.addWidget(self.listView)
+
+        self.horizontalLayout = QHBoxLayout()
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.cbAddToService = QCheckBox(FolderSelectDialog)
+        self.cbAddToService.setObjectName(u"cbAddToService")
+        self.cbAddToService.setCheckable(True)
+        self.cbAddToService.setChecked(True)
+
+        self.horizontalLayout.addWidget(self.cbAddToService)
+
+        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout.addItem(self.horizontalSpacer)
+
+        self.pbOK = QPushButton(FolderSelectDialog)
+        self.pbOK.setObjectName(u"pbOK")
+
+        self.horizontalLayout.addWidget(self.pbOK)
+
+
+        self.verticalLayout.addLayout(self.horizontalLayout)
 
 
         self.retranslateUi(FolderSelectDialog)
@@ -43,5 +70,8 @@ class Ui_FolderSelectDialog(object):
 
     def retranslateUi(self, FolderSelectDialog):
         FolderSelectDialog.setWindowTitle(QCoreApplication.translate("FolderSelectDialog", u"Select Folder", None))
+        self.lbBaseFolder.setText(QCoreApplication.translate("FolderSelectDialog", u".", None))
+        self.cbAddToService.setText(QCoreApplication.translate("FolderSelectDialog", u"Add to Service", None))
+        self.pbOK.setText(QCoreApplication.translate("FolderSelectDialog", u"Okay", None))
     # retranslateUi
 
