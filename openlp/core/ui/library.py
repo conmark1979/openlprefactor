@@ -273,7 +273,7 @@ class FolderLibraryItem(MediaManagerItem):
             'add_folder_action', icon=UiIcons().folder, triggers=self.on_add_folder_click)
 
         self.add_folder_fuzzy_action = self.toolbar.add_toolbar_action(
-            'add_folder_fuzzy_action', icon=UiIcons().folder, triggers=self.on_add_folder_fuzzy_click)
+            'add_folder_fuzzy_action', icon=UiIcons().search, triggers=self.on_add_folder_fuzzy_click)
 
     def add_sub_folders(self, folder_list: List[QtWidgets.QTreeWidgetItem], parent_id: Optional[int] = None):
         """
