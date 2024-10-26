@@ -25,7 +25,7 @@ import os
 from pathlib import Path
 from typing import Any, List, Optional, Union
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtWidgets, QtGui
 
 from openlp.core.common import sha256_file_hash
 from openlp.core.common.i18n import UiStrings, get_natural_key, translate
@@ -125,12 +125,16 @@ class FolderLibraryItem(MediaManagerItem):
                 critical_error_message_box(
                     message=translate('OpenLP.FolderLibraryItem', 'Could not add the new folder.'))
 
+            supported_formates = [bytes(format).decode("utf-8") 
+                                  for format in QtGui.QImageReader.supportedImageFormats()]
+            
             file_list = list(selected_path.rglob("**/*"))
             for file_entry in file_list:
-                item = self.file_to_item(file_entry)
-                item.folder_id = new_folder.id
-                self.manager.save_object(item)
-
+                ext = file_entry.suffix.lower().replace(".", "")
+                if ext in supported_formates:
+                    item = self.file_to_item(file_entry)
+                    item.folder_id = new_folder.id
+                    self.manager.save_object(item)
 
             self.load_list(self.manager.get_all_objects(
                 self.item_class, order_by_ref=self.item_class.file_path), target_folder=new_folder)

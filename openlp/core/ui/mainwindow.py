@@ -51,6 +51,7 @@ from openlp.core.projectors.manager import ProjectorManager
 from openlp.core.state import State
 from openlp.core.ui.aboutform import AboutForm
 from openlp.core.ui.firsttimeform import FirstTimeForm
+from openlp.core.ui.folderselectform import FolderSelectForm
 from openlp.core.ui.formattingtagform import FormattingTagForm
 from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.pluginform import PluginForm
@@ -69,6 +70,7 @@ class Ui_MainWindow(object):
     """
     This is the UI part of the main window.
     """
+
     def setup_ui(self, main_window):
         """
         Set up the user interface
@@ -289,6 +291,11 @@ class Ui_MainWindow(object):
         self.settings_export_item = create_action(main_window, 'settingsExportItem',
                                                   category=UiStrings().Export, can_shortcuts=True)
         action_list.add_category(UiStrings().Help, CategoryOrder.standard_menu)
+
+        self.folder_select_item = create_action(main_window, 'folderSelectItem', icon=UiIcons().folder,
+                                                can_shortcuts=True, category=UiStrings().AddFolderFuzzy,
+                                                triggers=self.on_folder_select_clicked)
+
         self.about_item = create_action(main_window, 'aboutItem', icon=UiIcons().info,
                                         can_shortcuts=True, category=UiStrings().Help,
                                         triggers=self.on_about_item_clicked)
@@ -313,17 +320,19 @@ class Ui_MainWindow(object):
                     self.import_projector_item, self.import_language_item, None))
         '''
         add_actions(self.file_import_menu, (self.settings_import_item, self.import_theme_item,
-                    self.import_language_item, None))
+                                            self.import_language_item, None))
         add_actions(self.file_export_menu, (self.settings_export_item, self.export_theme_item,
-                    self.export_language_item, None))
-        add_actions(self.file_menu, (self.file_new_item, self.file_open_item,
-                    self.file_save_item, self.file_save_as_item, self.recent_files_menu.menuAction(), None,
-                    self.file_import_menu.menuAction(), self.file_export_menu.menuAction(), None,
-                    self.print_service_order_item, self.file_exit_item))
+                                            self.export_language_item, None))
+        add_actions(self.file_menu, (self.file_new_item, self.file_open_item, self.folder_select_item,
+                                     self.file_save_item, self.file_save_as_item, self.recent_files_menu.menuAction(),
+                                     None,
+                                     self.file_import_menu.menuAction(), self.file_export_menu.menuAction(), None,
+                                     self.print_service_order_item, self.file_exit_item))
         add_actions(self.view_mode_menu, (self.mode_default_item, self.mode_setup_item, self.mode_live_item))
         add_actions(self.view_menu, (self.view_mode_menu.menuAction(), None, self.view_media_manager_item,
-                    self.view_projector_manager_item, self.view_service_manager_item, self.view_theme_manager_item,
-                    None, self.view_preview_panel, self.view_live_panel, None, self.lock_panel))
+                                     self.view_projector_manager_item, self.view_service_manager_item,
+                                     self.view_theme_manager_item,
+                                     None, self.view_preview_panel, self.view_live_panel, None, self.lock_panel))
         # i18n add Language Actions
         add_actions(self.settings_language_menu, (self.auto_language_item, None))
         add_actions(self.settings_language_menu, self.language_group.actions())
@@ -334,14 +343,16 @@ class Ui_MainWindow(object):
             self.settings_shortcuts_item.setMenuRole(QtGui.QAction.MenuRole.NoRole)
             self.formatting_tag_item.setMenuRole(QtGui.QAction.MenuRole.NoRole)
         add_actions(self.settings_menu, (self.settings_plugin_list_item, self.settings_language_menu.menuAction(),
-                    None, self.formatting_tag_item, self.settings_shortcuts_item, self.settings_configure_item))
+                                         None, self.formatting_tag_item, self.settings_shortcuts_item,
+                                         self.settings_configure_item))
         add_actions(self.tools_menu, (self.tools_add_tool_item, None))
         add_actions(self.tools_menu, (self.tools_open_data_folder, None))
         add_actions(self.tools_menu, (self.tools_first_time_wizard, None))
         add_actions(self.tools_menu, [self.update_theme_images])
         add_actions(self.help_menu, (self.user_manual_item, None, self.web_site_item, self.about_item))
         add_actions(self.menu_bar, (self.file_menu.menuAction(), self.view_menu.menuAction(),
-                    self.tools_menu.menuAction(), self.settings_menu.menuAction(), self.help_menu.menuAction()))
+                                    self.tools_menu.menuAction(), self.settings_menu.menuAction(),
+                                    self.help_menu.menuAction()))
         add_actions(self, [self.search_shortcut_action])
         # Initialise the translation
         self.retranslate_ui(main_window)
@@ -386,7 +397,7 @@ class Ui_MainWindow(object):
         self.file_save_as_item.setText(translate('OpenLP.MainWindow', 'Save Service &As...'))
         self.file_save_as_item.setToolTip(translate('OpenLP.MainWindow', 'Save Service As'))
         self.file_save_as_item.setStatusTip(translate('OpenLP.MainWindow',
-                                            'Save the current service under a new name.'))
+                                                      'Save the current service under a new name.'))
         self.print_service_order_item.setText(UiStrings().PrintService)
         self.print_service_order_item.setStatusTip(translate('OpenLP.MainWindow', 'Print the current service.'))
         self.file_exit_item.setText(translate('OpenLP.MainWindow', 'E&xit'))
@@ -412,15 +423,15 @@ class Ui_MainWindow(object):
         self.view_media_manager_item.setText(translate('OpenLP.MainWindow', 'L&ibrary'))
         self.view_media_manager_item.setToolTip(translate('OpenLP.MainWindow', 'Hide or show the Library.'))
         self.view_media_manager_item.setStatusTip(translate('OpenLP.MainWindow',
-                                                  'Toggle the visibility of the Library.'))
+                                                            'Toggle the visibility of the Library.'))
         self.view_theme_manager_item.setText(translate('OpenLP.MainWindow', '&Themes'))
         self.view_theme_manager_item.setToolTip(translate('OpenLP.MainWindow', 'Hide or show themes'))
         self.view_theme_manager_item.setStatusTip(translate('OpenLP.MainWindow',
-                                                  'Toggle visibility of the Themes.'))
+                                                            'Toggle visibility of the Themes.'))
         self.view_service_manager_item.setText(translate('OpenLP.MainWindow', '&Service'))
         self.view_service_manager_item.setToolTip(translate('OpenLP.MainWindow', 'Hide or show Service.'))
         self.view_service_manager_item.setStatusTip(translate('OpenLP.MainWindow',
-                                                    'Toggle visibility of the Service.'))
+                                                              'Toggle visibility of the Service.'))
         self.view_preview_panel.setText(translate('OpenLP.MainWindow', '&Preview'))
         self.view_preview_panel.setToolTip(translate('OpenLP.MainWindow', 'Hide or show Preview.'))
         self.view_preview_panel.setStatusTip(
@@ -435,6 +446,10 @@ class Ui_MainWindow(object):
                                                                                    'from here.'))
         self.about_item.setText(translate('OpenLP.MainWindow', '&About'))
         self.about_item.setStatusTip(translate('OpenLP.MainWindow', 'More information about OpenLP.'))
+
+        self.folder_select_item.setText(translate('OpenLP.MainWindow', 'Add Folder Fuzzy'))
+        self.folder_select_item.setStatusTip(translate('OpenLP.MainWindow', 'Fuzzy folder selection.'))
+
         self.user_manual_item.setText(translate('OpenLP.MainWindow', '&User Manual'))
         self.search_shortcut_action.setText(UiStrings().Search)
         self.search_shortcut_action.setToolTip(
@@ -451,10 +466,10 @@ class Ui_MainWindow(object):
                                                         'Add an application to the list of tools.'))
         self.tools_open_data_folder.setText(translate('OpenLP.MainWindow', 'Open &Data Folder...'))
         self.tools_open_data_folder.setStatusTip(translate('OpenLP.MainWindow',
-                                                 'Open the folder where songs, bibles and other data resides.'))
+                                                           'Open the folder where songs, bibles and other data resides.'))
         self.tools_first_time_wizard.setText(translate('OpenLP.MainWindow', 'Re-run First Time Wizard'))
         self.tools_first_time_wizard.setStatusTip(translate('OpenLP.MainWindow',
-                                                  'Re-run the First Time Wizard, importing songs, Bibles and themes.'))
+                                                            'Re-run the First Time Wizard, importing songs, Bibles and themes.'))
         self.update_theme_images.setText(translate('OpenLP.MainWindow', 'Update Theme Images'))
         self.update_theme_images.setStatusTip(translate('OpenLP.MainWindow',
                                                         'Update the preview images for all themes.'))
@@ -472,6 +487,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
     """
     The main window.
     """
+
     def __init__(self):
         """
         This constructor sets up the interface, the various managers, and the plugins.
@@ -485,6 +501,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.copy_data = False
         self.settings.set_up_default_values()
         self.about_form = AboutForm(self)
+        self.folder_select_form = FolderSelectForm(self)
         SettingsForm(self)
         self.formatting_tag_form = FormattingTagForm(self)
         self.shortcut_form = ShortcutListForm(self)
@@ -630,8 +647,9 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         :param version: The Version to be displayed.
         """
         version_text = translate('OpenLP.MainWindow', 'Version {new} of OpenLP is now available for download (you are '
-                                 'currently running version {current}). \n\nYou can download the latest version from '
-                                 'https://openlp.org/.').format(new=version, current=get_version()[u'full'])
+                                                      'currently running version {current}). \n\nYou can download the latest version from '
+                                                      'https://openlp.org/.').format(new=version,
+                                                                                     current=get_version()[u'full'])
         QtWidgets.QMessageBox.question(self, translate('OpenLP.MainWindow', 'OpenLP Version Updated'), version_text)
 
     def on_new_remote_version(self, version: str):
@@ -644,8 +662,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         Registry().get('settings').setValue('api/last version test', date.today().strftime('%Y-%m-%d'))
         Registry().get('settings_form').api_tab.master_version = version
         version_text = translate('OpenLP.MainWindow', 'Version {version} of the web remote is now available for '
-                                 'download.\nTo download this version, go to the Remote settings and click the Upgrade '
-                                 'button.').format(version=version)
+                                                      'download.\nTo download this version, go to the Remote settings and click the Upgrade '
+                                                      'button.').format(version=version)
         self.information_message(translate('OpenLP.MainWindow', 'New Web Remote Version Available'), version_text)
 
     def show(self):
@@ -810,6 +828,14 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         Show the About form
         """
         self.about_form.exec()
+
+    def on_folder_select_clicked(self):
+        """
+        Show Folder selection form
+        """
+        result = self.folder_select_form.exec()
+        if result:
+            print(f"Folder select {self.folder_select_form.selected_path()}")
 
     def on_plugin_item_clicked(self):
         """
@@ -1470,7 +1496,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             try:
                 self.show_status_message(
                     translate('OpenLP.MainWindow', 'Copying OpenLP data to new data directory location - {path} '
-                              '- Please wait for copy to finish').format(path=self.new_data_path))
+                                                   '- Please wait for copy to finish').format(path=self.new_data_path))
                 shutil.copytree(str(old_data_path), str(self.new_data_path), dirs_exist_ok=True)
                 self.log_info('Copy successful')
             except (OSError, shutil.Error) as why:
