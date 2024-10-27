@@ -97,7 +97,7 @@ class FolderSelectForm(QtWidgets.QDialog, Ui_FolderSelectDialog):
         self.start_path = Path(path).resolve()
 
         self.lbBaseFolder.setText(str(self.start_path))
-        self.edFolderInput.setText("")
+        self.edFolderInput.setText(".")
 
         self.available_folders = []
         for p in self.start_path.rglob("**/*"):

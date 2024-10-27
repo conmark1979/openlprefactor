@@ -18,8 +18,10 @@
 # You should have received a copy of the GNU General Public License      #
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
-from PySide6.QtCore import (QCoreApplication, QMetaObject)
-from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QLineEdit, QListView, QPushButton,
+
+from PySide6.QtCore import (QCoreApplication, QMetaObject, QSize)
+from PySide6.QtWidgets import (QCheckBox, QHBoxLayout,
+                               QLabel, QLineEdit, QListView, QPushButton,
                                QSizePolicy, QSpacerItem, QVBoxLayout)
 
 
@@ -27,13 +29,23 @@ class Ui_FolderSelectDialog(object):
     def setupUi(self, FolderSelectDialog):
         if not FolderSelectDialog.objectName():
             FolderSelectDialog.setObjectName(u"FolderSelectDialog")
-        FolderSelectDialog.resize(400, 300)
+        FolderSelectDialog.resize(695, 471)
         self.verticalLayout = QVBoxLayout(FolderSelectDialog)
         self.verticalLayout.setObjectName(u"verticalLayout")
+        self.horizontalLayout_2 = QHBoxLayout()
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.lbBaseFolder = QLabel(FolderSelectDialog)
         self.lbBaseFolder.setObjectName(u"lbBaseFolder")
 
-        self.verticalLayout.addWidget(self.lbBaseFolder)
+        self.horizontalLayout_2.addWidget(self.lbBaseFolder)
+
+        self.pbBaseDir = QPushButton(FolderSelectDialog)
+        self.pbBaseDir.setObjectName(u"pbBaseDir")
+        self.pbBaseDir.setMaximumSize(QSize(70, 16777215))
+
+        self.horizontalLayout_2.addWidget(self.pbBaseDir)
+
+        self.verticalLayout.addLayout(self.horizontalLayout_2)
 
         self.edFolderInput = QLineEdit(FolderSelectDialog)
         self.edFolderInput.setObjectName(u"edFolderInput")
@@ -73,6 +85,7 @@ class Ui_FolderSelectDialog(object):
     def retranslateUi(self, FolderSelectDialog):
         FolderSelectDialog.setWindowTitle(QCoreApplication.translate("FolderSelectDialog", u"Select Folder", None))
         self.lbBaseFolder.setText(QCoreApplication.translate("FolderSelectDialog", u".", None))
+        self.pbBaseDir.setText(QCoreApplication.translate("FolderSelectDialog", u"Change", None))
         self.cbAddToService.setText(QCoreApplication.translate("FolderSelectDialog", u"Add to Service", None))
         self.pbOK.setText(QCoreApplication.translate("FolderSelectDialog", u"Okay", None))
     # retranslateUi
