@@ -1250,27 +1250,22 @@ var Display = {
     mainStyle["font-weight"] = !!Display._theme.font_main_bold ? "bold" : "";
     mainStyle["line-height"] = "" + (100 + Display._theme.font_main_line_adjustment) + "%";
     mainStyle["letter-spacing"] = "" + (Display._theme.font_main_letter_adjustment) + 'px';
-    // Using text-align-last because there is a <br> seperating each line
+    
     switch (Display._theme.display_horizontal_align) {
       case HorizontalAlign.Justify:
         mainStyle["text-align"] = "justify";
-        mainStyle["text-align-last"] = "justify";
         break;
       case HorizontalAlign.Center:
         mainStyle["text-align"] = "center";
-        mainStyle["text-align-last"] = "center";
         break;
       case HorizontalAlign.Left:
         mainStyle["text-align"] = "left";
-        mainStyle["text-align-last"] = "left";
         break;
       case HorizontalAlign.Right:
         mainStyle["text-align"] = "right";
-        mainStyle["text-align-last"] = "right";
         break;
       default:
         mainStyle["text-align"] = "center";
-        mainStyle["text-align-last"] = "center";
     }
     switch (Display._theme.display_vertical_align) {
       case VerticalAlign.Middle:
