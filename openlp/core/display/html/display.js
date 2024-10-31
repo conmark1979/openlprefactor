@@ -1272,25 +1272,17 @@ var Display = {
       "letter-spacing": `${Display._theme.font_main_letter_adjustment}px`,
       "text-align": HorizontalAlignCSS[Display._theme.display_horizontal_align] || HorizontalAlignCSS[HorizontalAlign.Center],
       "justify-content": VerticalAlignCSS[Display._theme.display_vertical_align] || VerticalAlignCSS[HorizontalAlign.Center],
-      "padding-bottom": Display._theme.display_vertical_align === VerticalAlign.Bottom ? `${Display._theme.font_main_size / 8}px` : ""
+      "padding-bottom": Display._theme.display_vertical_align === VerticalAlign.Bottom ? `${Display._theme.font_main_size / 8}px` : "",
+
+      // This section draws the font outline. Previously we used the proprietary -webkit-text-stroke property
+      // but it draws the outline INSIDE the text, instead of OUTSIDE, so we had to go back to the old way
+      // of using multiple text-shadow rules to fake an outline.
+      "text-shadow": [
+        ...(Display._theme.font_main_outline ? _buildTextOutline(Display._theme.font_main_outline_size, Display._theme.font_main_outline_color) : []),
+        ...(Display._theme.font_main_shadow ? [_buildTextShadow(Display._theme.font_main_shadow_size, Display._theme.font_main_outline_size, Display._theme.font_main_shadow_color)] : [])
+      ].join(", ")
     };
-    
-    // This section draws the font outline. Previously we used the proprietary -webkit-text-stroke property
-    // but it draws the outline INSIDE the text, instead of OUTSIDE, so we had to go back to the old way
-    // of using multiple text-shadow rules to fake an outline.
-    
-    if (!!Display._theme.font_main_outline && Display._theme.hasOwnProperty('font_main_shadow_size') && !!Display._theme.font_main_shadow) {
-      let outlineShadows = _buildTextOutline(Display._theme.font_main_outline_size, Display._theme.font_main_outline_color);
-      let textShadow = _buildTextShadow(Display._theme.font_main_shadow_size, Display._theme.font_main_outline_size, Display._theme.font_main_shadow_color);
-      mainStyle["text-shadow"] = outlineShadows.join(", ") + ", " + textShadow;
-    }
-    else if (!!Display._theme.font_main_outline) {
-      let outlineShadows = _buildTextOutline(Display._theme.font_main_outline_size, Display._theme.font_main_outline_color);
-      mainStyle["text-shadow"] = outlineShadows.join(", ");
-    }
-    else if (Display._theme.hasOwnProperty('font_main_shadow_size') && !!Display._theme.font_main_shadow) {
-      mainStyle["text-shadow"] = _buildTextShadow(Display._theme.font_main_shadow_size, 0, Display._theme.font_main_shadow_color);
-    }
+
     targetElement.style.cssText = "";
     for (var mainKey in mainStyle) {
       if (mainStyle.hasOwnProperty(mainKey)) {
