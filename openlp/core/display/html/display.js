@@ -1256,21 +1256,23 @@ var Display = {
       // only transition and background for non text slides
       return;
     }
-    mainStyle = {};
-    // These need to be fixed, in the Python they use a width passed in as a parameter
-    mainStyle.width = Display._theme.font_main_width + "px";
-    mainStyle.height = Display._theme.font_main_height + "px";
-    mainStyle["margin-top"] = "" + Display._theme.font_main_y + "px";
-    mainStyle.left = "" + Display._theme.font_main_x + "px";
-    mainStyle.color = Display._theme.font_main_color;
-    mainStyle["font-family"] = Display._theme.font_main_name;
-    mainStyle["font-size"] = "" + Display._theme.font_main_size + "pt";
-    mainStyle["font-style"] = !!Display._theme.font_main_italics ? "italic" : "";
-    mainStyle["font-weight"] = !!Display._theme.font_main_bold ? "bold" : "";
-    mainStyle["line-height"] = "" + (100 + Display._theme.font_main_line_adjustment) + "%";
-    mainStyle["letter-spacing"] = "" + (Display._theme.font_main_letter_adjustment) + 'px';
-    mainStyle["text-align"] = HorizontalAlignCSS[Display._theme.display_horizontal_align] || HorizontalAlignCSS[HorizontalAlign.Center];
-    mainStyle["justify-content"] = VerticalAlignCSS[Display._theme.display_vertical_align] || VerticalAlignCSS[HorizontalAlign.Center];
+
+    var mainStyle = {
+      // These need to be fixed, in the Python they use a width passed in as a parameter
+      width: `${Display._theme.font_main_width}px`,
+      height: `${Display._theme.font_main_height}px`,
+      "margin-top": `${Display._theme.font_main_y}px`,
+      left: `${Display._theme.font_main_x}px`,
+      color: Display._theme.font_main_color,
+      "font-family": Display._theme.font_main_name,
+      "font-size": `${Display._theme.font_main_size}pt`,
+      "font-style": Display._theme.font_main_italics ? "italic" : "",
+      "font-weight": Display._theme.font_main_bold ? "bold" : "",
+      "line-height": `${100 + Display._theme.font_main_line_adjustment}%`,
+      "letter-spacing": `${Display._theme.font_main_letter_adjustment}px`,
+      "text-align": HorizontalAlignCSS[Display._theme.display_horizontal_align] || HorizontalAlignCSS[HorizontalAlign.Center],
+      "justify-content": VerticalAlignCSS[Display._theme.display_vertical_align] || VerticalAlignCSS[HorizontalAlign.Center]
+    };
 
     if (Display._theme.display_vertical_align === VerticalAlign.Bottom) {
       mainStyle["padding-bottom"] = "" + (Display._theme.font_main_size / 8) + "px";
