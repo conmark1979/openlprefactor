@@ -127,6 +127,25 @@ var AlertDelay = {
 };
 
 /**
+ * Map of horizontal aligns to their CSS names for the text-align property
+ */
+var HorizontalAlignCSS = {
+  [HorizontalAlign.Justify]: "justify",
+  [HorizontalAlign.Center]: "center",
+  [HorizontalAlign.Left]: "left",
+  [HorizontalAlign.Right]: "right",
+};
+
+/**
+ * Map of vertical aligns to their CSS names for the justify-content property
+ */
+var VerticalAlignCSS = {
+  [VerticalAlign.Top]: "flex-start",
+  [VerticalAlign.Middle]: "center",
+  [VerticalAlign.Bottom]: "flex-end"
+};
+
+/**
  * Return an array of elements based on the selector query
  * @param {string} selector - The selector to find elements
  * @returns {array} An array of matching elements
@@ -1250,38 +1269,13 @@ var Display = {
     mainStyle["font-weight"] = !!Display._theme.font_main_bold ? "bold" : "";
     mainStyle["line-height"] = "" + (100 + Display._theme.font_main_line_adjustment) + "%";
     mainStyle["letter-spacing"] = "" + (Display._theme.font_main_letter_adjustment) + 'px';
-    
-    switch (Display._theme.display_horizontal_align) {
-      case HorizontalAlign.Justify:
-        mainStyle["text-align"] = "justify";
-        break;
-      case HorizontalAlign.Center:
-        mainStyle["text-align"] = "center";
-        break;
-      case HorizontalAlign.Left:
-        mainStyle["text-align"] = "left";
-        break;
-      case HorizontalAlign.Right:
-        mainStyle["text-align"] = "right";
-        break;
-      default:
-        mainStyle["text-align"] = "center";
+    mainStyle["text-align"] = HorizontalAlignCSS[Display._theme.display_horizontal_align] || HorizontalAlignCSS[HorizontalAlign.Center];
+    mainStyle["justify-content"] = VerticalAlignCSS[Display._theme.display_vertical_align] || VerticalAlignCSS[HorizontalAlign.Center];
+
+    if (Display._theme.display_vertical_align === VerticalAlign.Bottom) {
+      mainStyle["padding-bottom"] = "" + (Display._theme.font_main_size / 8) + "px";
     }
-    switch (Display._theme.display_vertical_align) {
-      case VerticalAlign.Middle:
-        mainStyle["justify-content"] = "center";
-        break;
-      case VerticalAlign.Top:
-        mainStyle["justify-content"] = "flex-start";
-        break;
-      case VerticalAlign.Bottom:
-        mainStyle["justify-content"] = "flex-end";
-        // This gets around the webkit scroll height bug
-        mainStyle["padding-bottom"] = "" + (Display._theme.font_main_size / 8) + "px";
-        break;
-      default:
-        mainStyle["justify-content"] = "center";
-    }
+
     /**
      * This section draws the font outline. Previously we used the proprietary -webkit-text-stroke property
      * but it draws the outline INSIDE the text, instead of OUTSIDE, so we had to go back to the old way
