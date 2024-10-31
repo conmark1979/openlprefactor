@@ -1135,7 +1135,7 @@ var Display = {
   },
   /**
    * Apply the theme to the provided element
-   * @param targetElement The target element to apply the theme (expected to be a <section> in the slides container)
+   * @param targetElement The target element to apply the theme (expected to be a `<section>` in the slides container)
    * @param is_text Used to decide if the main area constraints should be applied
    */
   applyTheme: function (targetElement, is_text=true) {
@@ -1258,12 +1258,11 @@ var Display = {
     }
 
     var mainStyle = {
-      // These need to be fixed, in the Python they use a width passed in as a parameter
-      "width": `${Display._theme.font_main_width}px`,
-      "height": `${Display._theme.font_main_height}px`,
-      "margin-top": `${Display._theme.font_main_y}px`,
-      "left": `${Display._theme.font_main_x}px`,
-      "color": Display._theme.font_main_color,
+      width: `${Display._theme.font_main_width}px`,
+      height: `${Display._theme.font_main_height}px`,
+      top: `${Display._theme.font_main_y}px`,
+      left: `${Display._theme.font_main_x}px`,
+      color: Display._theme.font_main_color,
       "font-family": Display._theme.font_main_name,
       "font-size": `${Display._theme.font_main_size}pt`,
       "font-style": Display._theme.font_main_italics ? "italic" : "",
