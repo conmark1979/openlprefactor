@@ -1259,11 +1259,11 @@ var Display = {
 
     var mainStyle = {
       // These need to be fixed, in the Python they use a width passed in as a parameter
-      width: `${Display._theme.font_main_width}px`,
-      height: `${Display._theme.font_main_height}px`,
+      "width": `${Display._theme.font_main_width}px`,
+      "height": `${Display._theme.font_main_height}px`,
       "margin-top": `${Display._theme.font_main_y}px`,
-      left: `${Display._theme.font_main_x}px`,
-      color: Display._theme.font_main_color,
+      "left": `${Display._theme.font_main_x}px`,
+      "color": Display._theme.font_main_color,
       "font-family": Display._theme.font_main_name,
       "font-size": `${Display._theme.font_main_size}pt`,
       "font-style": Display._theme.font_main_italics ? "italic" : "",
@@ -1271,18 +1271,14 @@ var Display = {
       "line-height": `${100 + Display._theme.font_main_line_adjustment}%`,
       "letter-spacing": `${Display._theme.font_main_letter_adjustment}px`,
       "text-align": HorizontalAlignCSS[Display._theme.display_horizontal_align] || HorizontalAlignCSS[HorizontalAlign.Center],
-      "justify-content": VerticalAlignCSS[Display._theme.display_vertical_align] || VerticalAlignCSS[HorizontalAlign.Center]
+      "justify-content": VerticalAlignCSS[Display._theme.display_vertical_align] || VerticalAlignCSS[HorizontalAlign.Center],
+      "padding-bottom": Display._theme.display_vertical_align === VerticalAlign.Bottom ? `${Display._theme.font_main_size / 8}px` : ""
     };
-
-    if (Display._theme.display_vertical_align === VerticalAlign.Bottom) {
-      mainStyle["padding-bottom"] = "" + (Display._theme.font_main_size / 8) + "px";
-    }
-
-    /**
-     * This section draws the font outline. Previously we used the proprietary -webkit-text-stroke property
-     * but it draws the outline INSIDE the text, instead of OUTSIDE, so we had to go back to the old way
-     * of using multiple text-shadow rules to fake an outline.
-     */
+    
+    // This section draws the font outline. Previously we used the proprietary -webkit-text-stroke property
+    // but it draws the outline INSIDE the text, instead of OUTSIDE, so we had to go back to the old way
+    // of using multiple text-shadow rules to fake an outline.
+    
     if (!!Display._theme.font_main_outline && Display._theme.hasOwnProperty('font_main_shadow_size') && !!Display._theme.font_main_shadow) {
       let outlineShadows = _buildTextOutline(Display._theme.font_main_outline_size, Display._theme.font_main_outline_color);
       let textShadow = _buildTextShadow(Display._theme.font_main_shadow_size, Display._theme.font_main_outline_size, Display._theme.font_main_shadow_color);
