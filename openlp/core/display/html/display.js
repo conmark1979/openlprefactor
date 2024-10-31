@@ -1291,7 +1291,6 @@ var Display = {
 
     // Set up the footer
     var footerStyle = {
-      position: "absolute",
       width: `${Display._theme.font_footer_width}px`,
       height: `${Display._theme.font_footer_height}px`,
       top: `${Display._theme.font_footer_y}px`,
