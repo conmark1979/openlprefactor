@@ -1288,23 +1288,25 @@ var Display = {
         targetElement.style.setProperty(mainKey, mainStyle[mainKey]);
       }
     }
+
     // Set up the footer
-    footerStyle = {
+    var footerStyle = {
+      position: "absolute",
+      width: `${Display._theme.font_footer_width}px`,
+      height: `${Display._theme.font_footer_height}px`,
+      top: `${Display._theme.font_footer_y}px`,
+      left: `${Display._theme.font_footer_x}px`,
+      color: Display._theme.font_footer_color,
+      "font-family": Display._theme.font_footer_name,
+      "font-size": `${Display._theme.font_footer_size}pt`,
+      "font-style": Display._theme.font_footer_italics ? "italic" : "",
+      "font-weight": Display._theme.font_footer_bold ? "bold" : "",
+      "line-height": `${100 + Display._theme.font_footer_line_adjustment}%`,
+      "letter-spacing": `${Display._theme.font_footer_letter_adjustment}px`,
+      "white-space": Display._theme.font_footer_wrap ? "normal" : "nowrap",
       "text-align": "left"
     };
-    footerStyle.position = "absolute";
-    footerStyle.left = "" + Display._theme.font_footer_x + "px";
-    footerStyle.top = "" + Display._theme.font_footer_y + "px";
-    footerStyle.width = "" + Display._theme.font_footer_width + "px";
-    footerStyle.height = "" + Display._theme.font_footer_height + "px";
-    footerStyle.color = Display._theme.font_footer_color;
-    footerStyle["font-family"] = Display._theme.font_footer_name;
-    footerStyle["font-size"] = "" + Display._theme.font_footer_size + "pt";
-    footerStyle["font-style"] = !!Display._theme.font_footer_italics ? "italic" : "";
-    footerStyle["font-weight"] = !!Display._theme.font_footer_bold ? "bold" : "";
-    footerStyle["line-height"] = "" + (100 + Display._theme.font_footer_line_adjustment) + "%";
-    footerStyle["letter-spacing"] = "" + (Display._theme.font_footer_letter_adjustment) + 'px';
-    footerStyle["white-space"] = Display._theme.font_footer_wrap ? "normal" : "nowrap";
+
     for (var footerKey in footerStyle) {
       if (footerStyle.hasOwnProperty(footerKey)) {
         Display._footerContainer.style.setProperty(footerKey, footerStyle[footerKey]);
