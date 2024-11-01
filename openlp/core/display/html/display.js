@@ -1270,15 +1270,12 @@ var Display = {
       "line-height": `${100 + Display._theme.font_main_line_adjustment}%`,
       "letter-spacing": `${Display._theme.font_main_letter_adjustment}px`,
 
-      // Renamed properties, so fall back to the old if not present
       "text-align": 
-        HorizontalAlignCSS[Display._theme.font_main_horizontal_align]
-        || HorizontalAlignCSS[Display._theme.display_horizontal_align]
+        HorizontalAlignCSS[Display._theme.display_horizontal_align]
         || HorizontalAlignCSS[HorizontalAlign.Center],
 
       "justify-content":
-        VerticalAlignCSS[Display._theme.font_main_vertical_align]
-        || VerticalAlignCSS[Display._theme.display_vertical_align]
+        VerticalAlignCSS[Display._theme.display_vertical_align]
         || VerticalAlignCSS[HorizontalAlign.Center],
 
       "padding-bottom":
@@ -1326,15 +1323,15 @@ var Display = {
       "white-space": Display._theme.font_footer_wrap ? "normal" : "nowrap",
 
       "text-align":
-        HorizontalAlignCSS[Display._theme.font_footer_horizontal_align]
+        HorizontalAlignCSS[Display._theme.display_horizontal_align_footer]
         || HorizontalAlignCSS[HorizontalAlign.Left],
 
       "justify-content": 
-        VerticalAlignCSS[Display._theme.font_footer_vertical_align]
+        VerticalAlignCSS[Display._theme.display_vertical_align_footer]
         || VerticalAlignCSS[HorizontalAlign.Top],
 
       "padding-bottom":
-        Display._theme.font_footer_vertical_align === VerticalAlign.Bottom
+        Display._theme.display_vertical_align_footer === VerticalAlign.Bottom
         ? `${Display._theme.font_main_size / 8}px`
         : ""
     };
