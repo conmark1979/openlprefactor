@@ -47,13 +47,13 @@ class AlignmentTransitionsPage(GridLayoutPage):
         self.horizontal_label.setObjectName('horizontal_label')
         self.main_alignment_layout.addWidget(self.horizontal_label, 0, 0)
         self.horizontal_combo_box.setObjectName('horizontal_combo_box')
-        self.main_alignment_layout.addWidget(self.horizontal_combo_box, 0, 1, 1, 3)
+        self.main_alignment_layout.addWidget(self.horizontal_combo_box, 0, 1)
         self.vertical_label, self.vertical_combo_box = create_valign_selection_widgets(self)
         self.vertical_label.setObjectName('vertical_label')
         self.main_alignment_layout.addWidget(self.vertical_label, 1, 0)
         self.vertical_combo_box.setObjectName('vertical_combo_box')
-        self.main_alignment_layout.addWidget(self.vertical_combo_box, 1, 1, 1, 3)
-        self.layout.addWidget(self.main_alignment_group_box, 0, 0, 2)
+        self.main_alignment_layout.addWidget(self.vertical_combo_box, 1, 1)
+        self.layout.addWidget(self.main_alignment_group_box, 0, 0, 1, 2)
         # Line
         self.line = QtWidgets.QFrame(self)
         self.line.setFrameShape(QtWidgets.QFrame.Shape.HLine)
@@ -94,7 +94,7 @@ class AlignmentTransitionsPage(GridLayoutPage):
         """
         Translate the widgets
         """
-        self.main_position_group_box.setTitle(translate('OpenLP.ThemeWizard', '&Main Area'))
+        self.main_alignment_group_box.setTitle(translate('OpenLP.ThemeWizard', '&Main Area'))
         self.transitions_enabled_check_box.setText(translate('OpenLP.ThemeWizard', 'Enable transitions'))
         self.transition_effect_label.setText(translate('OpenLP.ThemeWizard', 'Effect:'))
         self.transition_effect_combo_box.setItemText(TransitionType.Fade, translate('OpenLP.ThemeWizard', 'Fade'))
