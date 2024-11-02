@@ -187,6 +187,8 @@ section.text-slides.stack.present {
 
 .footer {
   position: absolute;
+  display: flex;
+  flex-direction: column;
 }
 
 .footer .footer-item {
