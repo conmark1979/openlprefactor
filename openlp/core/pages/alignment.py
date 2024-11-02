@@ -25,7 +25,7 @@ from PySide6 import QtWidgets
 
 from openlp.core.common.i18n import translate
 from openlp.core.lib.theme import HorizontalType, VerticalType, TransitionType, TransitionSpeed, TransitionDirection
-from openlp.core.lib.ui import create_valign_selection_widgets
+from openlp.core.lib.ui import create_halign_selection_widgets, create_valign_selection_widgets
 from openlp.core.pages import GridLayoutPage
 from openlp.core.widgets.labels import FormLabel
 
@@ -39,11 +39,9 @@ class AlignmentTransitionsPage(GridLayoutPage):
         Set up the UI
         """
         # Alignment
-        self.horizontal_label = FormLabel(self)
+        self.horizontal_label, self.horizontal_combo_box = create_halign_selection_widgets(self)
         self.horizontal_label.setObjectName('horizontal_label')
         self.layout.addWidget(self.horizontal_label, 0, 0)
-        self.horizontal_combo_box = QtWidgets.QComboBox(self)
-        self.horizontal_combo_box.addItems(['', '', '', ''])
         self.horizontal_combo_box.setObjectName('horizontal_combo_box')
         self.layout.addWidget(self.horizontal_combo_box, 0, 1, 1, 3)
         self.vertical_label, self.vertical_combo_box = create_valign_selection_widgets(self)
@@ -91,11 +89,6 @@ class AlignmentTransitionsPage(GridLayoutPage):
         """
         Translate the widgets
         """
-        self.horizontal_label.setText(translate('OpenLP.ThemeWizard', 'Horizontal Align:'))
-        self.horizontal_combo_box.setItemText(HorizontalType.Left, translate('OpenLP.ThemeWizard', 'Left'))
-        self.horizontal_combo_box.setItemText(HorizontalType.Right, translate('OpenLP.ThemeWizard', 'Right'))
-        self.horizontal_combo_box.setItemText(HorizontalType.Center, translate('OpenLP.ThemeWizard', 'Center'))
-        self.horizontal_combo_box.setItemText(HorizontalType.Justify, translate('OpenLP.ThemeWizard', 'Justify'))
         self.transitions_enabled_check_box.setText(translate('OpenLP.ThemeWizard', 'Enable transitions'))
         self.transition_effect_label.setText(translate('OpenLP.ThemeWizard', 'Effect:'))
         self.transition_effect_combo_box.setItemText(TransitionType.Fade, translate('OpenLP.ThemeWizard', 'Fade'))
