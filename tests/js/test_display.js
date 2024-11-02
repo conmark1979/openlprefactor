@@ -764,7 +764,9 @@ describe("Display.setTextSlides", function () {
     //
     const theme = {
       'display_horizontal_align': 3,
-      'display_vertical_align': 1
+      'display_vertical_align': 1,
+      'display_horizontal_align_footer': 2,
+      'display_vertical_align_footer': 0
     };
     spyOn(Reveal, "sync");
     spyOn(Reveal, "slide");
@@ -773,8 +775,11 @@ describe("Display.setTextSlides", function () {
     Display.setTextSlides(slides);
 
     const slidesDiv = $(".text-slides")[0];
-    expect(slidesDiv.style['text-align-last']).toEqual('justify');
+    expect(slidesDiv.style['text-align']).toEqual('justify');
     expect(slidesDiv.style['justify-content']).toEqual('center');
+    const footerDiv = $(".footer")[0];
+    expect(footerDiv.style['text-align']).toEqual('center');
+    expect(footerDiv.style['justify-content']).toEqual('flex-start');
   })
 
   it("should enable shadows", function () {
