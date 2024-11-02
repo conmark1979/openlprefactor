@@ -167,6 +167,32 @@ class AlignmentTransitionsPage(GridLayoutPage):
             self.vertical_combo_box.setCurrentIndex(value)
         else:
             raise TypeError('vertical_align must either be a string or an int')
+    
+    @property
+    def horizontal_align_footer(self):
+        return self.footer_horizontal_combo_box.currentIndex()
+
+    @horizontal_align_footer.setter
+    def horizontal_align_footer(self, value):
+        if isinstance(value, str):
+            self.footer_horizontal_combo_box.setCurrentIndex(HorizontalType.from_string(value))
+        elif isinstance(value, int):
+            self.footer_horizontal_combo_box.setCurrentIndex(value)
+        else:
+            raise TypeError('horizontal_align_footer must either be a string or an int')
+
+    @property
+    def vertical_align_footer(self):
+        return self.footer_vertical_combo_box.currentIndex()
+
+    @vertical_align_footer.setter
+    def vertical_align_footer(self, value):
+        if isinstance(value, str):
+            self.footer_vertical_combo_box.setCurrentIndex(VerticalType.from_string(value))
+        elif isinstance(value, int):
+            self.footer_vertical_combo_box.setCurrentIndex(value)
+        else:
+            raise TypeError('vertical_align_footer must either be a string or an int')
 
     @property
     def is_transition_enabled(self):
