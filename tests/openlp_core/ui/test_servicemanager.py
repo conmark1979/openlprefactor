@@ -128,7 +128,7 @@ def _add_presentation_service_item(s_manager: ServiceManager, has_valid_thumb: b
     service_item.add_capability(ItemCapabilities.HasDisplayTitle)
     service_item.add_capability(ItemCapabilities.HasThumbnails)
     service_item.service_item_type = ServiceItemType.Command
-    s_manager.add_service_item(service_item, rebuild=True, selected=False)
+    s_manager.add_service_item(service_item, rebuild=True, repaint=False, selected=False)
     return service_item
 
 
