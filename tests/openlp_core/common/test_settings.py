@@ -22,12 +22,18 @@
 Package to test the openlp.core.lib.settings package.
 """
 import pytest
+import shutil
+import tempfile
 from pathlib import Path
 from unittest.mock import call, patch
 
 from openlp.core.common import settings as modsettings
-from openlp.core.common.settings import Settings, media_players_conv, upgrade_dark_theme_to_ui_theme
+from openlp.core.common.settings import Settings, media_players_conv, upgrade_dark_theme_to_ui_theme, \
+    check_for_variant_migration
+from openlp.core.common.enum import PluginStatus
 from openlp.core.ui.style import UiThemes
+
+from tests.utils.constants import RESOURCE_PATH
 
 
 def test_media_players_conv():
@@ -345,3 +351,27 @@ def test_upgrade_dark_theme_to_ui_theme_false():
 
     # THEN: UiTheme.QDarkStyle should be returned
     assert result == UiThemes.Automatic
+
+
+@patch('openlp.core.common.settings.is_macosx')
+@patch('openlp.core.common.settings.is_win')
+@patch('openlp.core.common.settings.is_linux')
+def test_settings_pyqt5_pyside6_migration_ini(mocked_is_linux, mocked_is_win, mocked_is_macosx):
+    """Test ..."""
+    # WHEN: The system is using ini configuration
+    mocked_is_linux.return_value = True
+    mocked_is_win.return_value = False
+    mocked_is_macosx.return_value = False
+
+    # GIVEN: an ini file created by PyQt5 loaded by PySide6 (which is used now)
+    with tempfile.TemporaryDirectory() as tmpdirname:
+        tmp_ini_file_path = tmpdirname + '/OpenLP-3-1-3.ini'
+        shutil.copyfile(str(RESOURCE_PATH / 'settings' / 'OpenLP-3-1-3.ini'), tmp_ini_file_path)
+
+        Settings.set_filename(tmp_ini_file_path)
+        settings = Settings()
+        settings = check_for_variant_migration(settings)
+
+        # THEN: The migration of Variant based entries should be converted correctly (mostly enums)
+        value = settings.value('custom/status')
+        assert value == PluginStatus.Active
