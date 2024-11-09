@@ -82,6 +82,63 @@ test-macos-arm:
   only:
     - master@openlp/openlp
 
+test-windows:
+  stage: test
+  tags:
+    - saas-windows-medium-amd64
+  script:
+    - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
+    - choco feature enable --name='allowGlobalConfirmation'
+    - "# Installing Python 3.12"
+    - choco install python312
+    - "# Importing PowerShell module for the Chocolatey profile"
+    - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
+    - "# Refreshing the environment"
+    - refreshenv
+    - "# Updating pip"
+    - python -m pip install --upgrade pip
+    - "# Installing generic dependencies from pypi"
+    - >
+      python -m pip install alembic
+      beautifulsoup4
+      chardet
+      flask
+      flask-cors
+      lxml
+      Mako
+      mock
+      mysql-connector-python
+      packaging
+      platformdirs
+      psycopg2-binary
+      pyenchant
+      pymediainfo
+      PyMuPDF
+      PySide6
+      pysword
+      pytest
+      pytest-qt
+      python-vlc
+      QDarkStyle
+      qrcode
+      QtAwesome
+      requests
+      six
+      sqlalchemy
+      waitress
+      websockets
+    - "# Installing Windows only dependencies from pypi"
+    - python -m pip install pyodbc pypiwin32
+    - $pyIcuPackageFileName = 'PyICU-2.14-cp312-cp312-win_amd64.whl'
+    - "# Downloading PyICU for Windows from GitHub"
+    - curl -o $pyIcuPackageFileName https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
+    - "# Installing PyICU for Windows"
+    - python -m pip install $pyIcuPackageFileName
+    - "# Running tests"
+    - python -m pytest --color=no --disable-warnings
+  only:
+    - master@openlp/openlp
+
 test-display:
   stage: test
   image: $IMAGE_BASE/angular
