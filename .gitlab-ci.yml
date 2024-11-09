@@ -82,6 +82,62 @@ test-macos-arm:
   only:
     - master@openlp/openlp
 
+test-windows:
+  stage: test
+  tags:
+    - saas-windows-medium-amd64
+  script:
+    - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
+    - choco feature enable --name='allowGlobalConfirmation'
+    - "# Installing Python 3.12"
+    - choco install python312
+    - "# Importing PowerShell module for the Chocolatey profile"
+    - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
+    - "# Refreshing the environment"
+    - refreshenv
+    - "# Updating pip"
+    - python -m pip install --upgrade pip
+    - "# Installing generic dependencies from pypi"
+    - >
+      python -m pip install sqlalchemy
+                            alembic
+                            platformdirs
+                            chardet
+                            beautifulsoup4
+                            lxml
+                            Mako
+                            mysql-connector-python
+                            pytest
+                            mock
+                            psycopg2-binary
+                            websockets
+                            waitress
+                            six
+                            requests
+                            QtAwesome
+                            PyQt5
+                            PyQtWebEngine
+                            pymediainfo
+                            PyMuPDF
+                            QDarkStyle
+                            python-vlc
+                            flask-cors
+                            pytest-qt
+                            pyenchant
+                            pysword
+                            qrcode
+                            flask
+                            packaging
+    - "# Installing Windows only dependencies from pypi"
+    - python -m pip install pyodbc pypiwin32
+    - "# Downloading PyICU for Windows from GitHub"
+    - curl -o PyICU-2.14-cp312-cp312-win_amd64.whl https://github.com/cgohlke/pyicu-build/releases/download/v2.14/PyICU-2.14-cp312-cp312-win_amd64.whl
+    - "# Installing PyICU for Windows"
+    - python -m pip install PyICU-2.14-cp312-cp312-win_amd64.whl
+    - export PATH=/opt/local/bin:$PATH
+    - sh scripts/generate_resources.sh
+    - python3 -m pytest --color=no --disable-warnings
+
 test-display:
   stage: test
   image: $IMAGE_BASE/angular
