@@ -114,7 +114,7 @@ test-windows:
       pyenchant
       pymediainfo
       PyMuPDF
-      PyQt5
+      PyQt5==5.15.10
       PyQtWebEngine
       pysword
       pytest
