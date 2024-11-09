@@ -99,35 +99,35 @@ test-windows:
     - python -m pip install --upgrade pip
     - "# Installing generic dependencies from pypi"
     - >
-      python -m pip install sqlalchemy
-                            alembic
-                            platformdirs
-                            chardet
-                            beautifulsoup4
-                            lxml
-                            Mako
-                            mysql-connector-python
-                            pytest
-                            mock
-                            psycopg2-binary
-                            websockets
-                            waitress
-                            six
-                            requests
-                            QtAwesome
-                            PyQt5
-                            PyQtWebEngine
-                            pymediainfo
-                            PyMuPDF
-                            QDarkStyle
-                            python-vlc
-                            flask-cors
-                            pytest-qt
-                            pyenchant
-                            pysword
-                            qrcode
-                            flask
-                            packaging
+      python -m pip install alembic
+      beautifulsoup4
+      chardet
+      flask
+      flask-cors
+      lxml
+      Mako
+      mock
+      mysql-connector-python
+      packaging
+      platformdirs
+      psycopg2-binary
+      pyenchant
+      pymediainfo
+      PyMuPDF
+      PyQt5
+      PyQtWebEngine
+      pysword
+      pytest
+      pytest-qt
+      python-vlc
+      QDarkStyle
+      qrcode
+      QtAwesome
+      requests
+      six
+      sqlalchemy
+      waitress
+      websockets
     - "# Installing Windows only dependencies from pypi"
     - python -m pip install pyodbc pypiwin32
     - "# Downloading PyICU for Windows from GitHub"
