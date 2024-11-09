@@ -50,7 +50,7 @@ cat openlp/core/resources.py.new | sed '/# Created by: /d' > openlp/core/resourc
 # Patch resources.py to OpenLP coding style
 ARCH=`uname -m`
 echo "Architecture is: $ARCH"
-if [ "$ARCH" == "arm64" ]; then
+if [ "$ARCH" = "arm64" ]; then
     echo "Running ARM64 patch"
     patch --posix -s openlp/core/resources.py scripts/resources.arm64.patch
 else
