@@ -89,8 +89,8 @@ test-windows:
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
-    - "# Installing Python 3.11"
-    - choco install python311
+    - "# Installing Python 3.12"
+    - choco install python312
     - "# Importing PowerShell module for the Chocolatey profile"
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
@@ -114,8 +114,7 @@ test-windows:
       pyenchant
       pymediainfo
       PyMuPDF
-      PyQt5==5.15.10
-      PyQtWebEngine
+      PySide6
       pysword
       pytest
       pytest-qt
@@ -130,7 +129,7 @@ test-windows:
       websockets
     - "# Installing Windows only dependencies from pypi"
     - python -m pip install pyodbc pypiwin32
-    - $pyIcuPackageFileName = 'PyICU-2.14-cp311-cp311-win_amd64.whl'
+    - $pyIcuPackageFileName = 'PyICU-2.14-cp312-cp312-win_amd64.whl'
     - "# Downloading PyICU for Windows from GitHub"
     - curl -o $pyIcuPackageFileName https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
     - "# Installing PyICU for Windows"
@@ -138,6 +137,8 @@ test-windows:
     - python -m pip list
     - "# Running tests"
     - python -m pytest --color=no --disable-warnings
+  only:
+    - master@openlp/openlp
 
 test-display:
   stage: test
