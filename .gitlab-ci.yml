@@ -134,8 +134,11 @@ test-windows:
     - curl -o PyICU-2.14-cp312-cp312-win_amd64.whl https://github.com/cgohlke/pyicu-build/releases/download/v2.14/PyICU-2.14-cp312-cp312-win_amd64.whl
     - "# Installing PyICU for Windows"
     - python -m pip install PyICU-2.14-cp312-cp312-win_amd64.whl
-    - export PATH=/opt/local/bin:$PATH
+    - "# Adding local bin directory to path"
+    - $env:Path += "$(Get-Location)\opt\local\bin"
+    - "# Generating resources"
     - sh scripts/generate_resources.sh
+    - "# Running tests"
     - python3 -m pytest --color=no --disable-warnings
 
 test-display:
