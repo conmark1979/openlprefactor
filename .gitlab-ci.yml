@@ -135,6 +135,7 @@ test-windows:
     - curl -o $pyIcuPackageFileName https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
     - "# Installing PyICU for Windows"
     - python -m pip install $pyIcuPackageFileName
+    - python -m pip list
     - "# Running tests"
     - python -m pytest --color=no --disable-warnings
 
