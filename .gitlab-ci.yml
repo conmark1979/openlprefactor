@@ -130,10 +130,11 @@ test-windows:
       websockets
     - "# Installing Windows only dependencies from pypi"
     - python -m pip install pyodbc pypiwin32
+    - $pyIcuPackageFileName = 'PyICU-2.14-cp311-cp311-win_amd64.whl'
     - "# Downloading PyICU for Windows from GitHub"
-    - curl -o PyICU-2.14-cp312-cp312-win_amd64.whl https://github.com/cgohlke/pyicu-build/releases/download/v2.14/PyICU-2.14-cp312-cp312-win_amd64.whl
+    - curl -o $pyIcuPackageFileName https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
     - "# Installing PyICU for Windows"
-    - python -m pip install PyICU-2.14-cp312-cp312-win_amd64.whl
+    - python -m pip install $pyIcuPackageFileName
     - "# Running tests"
     - python -m pytest --color=no --disable-warnings
 
