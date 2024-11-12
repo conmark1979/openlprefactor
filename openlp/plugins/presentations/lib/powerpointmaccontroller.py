@@ -31,6 +31,12 @@ except ImportError:
 from openlp.plugins.presentations.lib.applescriptbasecontroller import AppleScriptBaseController, \
     AppleScriptBaseDocument
 
+from PySide6 import QtWidgets
+from PySide6.QtPdf import QPdfDocument
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QImage, QPainter
+
+from openlp.core.common.registry import Registry
 
 log = logging.getLogger(__name__)
 
@@ -337,9 +343,7 @@ class PowerPointMacDocument(AppleScriptBaseDocument):
             # wait for loading to complete
             while pdf_doc.status() != QPdfDocument.Status.Ready:
                 QtWidgets.QApplication.processEvents()
-            # Generate images from PDF that will fit the frame.
-            if not temp_dir_path.is_dir():
-                temp_dir_path.mkdir(parents=True)
+            # Generate images from PDF
             log.debug('loading presentation using QPdfDocument')
             painter = QPainter()
             for i in range(0, pdf_doc.pageCount()):
