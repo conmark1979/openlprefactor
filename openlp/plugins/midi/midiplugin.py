@@ -18,6 +18,13 @@
 # You should have received a copy of the GNU General Public License      #
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
+import sys
+import os
+
+# Assuming the vendor directory is in the same directory as your main script
+vendor_dir = os.path.join(os.path.dirname(__file__), 'vendor')
+sys.path.append(vendor_dir)
+
 
 import logging
 
