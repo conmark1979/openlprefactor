@@ -27,6 +27,8 @@ from werkzeug.datastructures import WWWAuthenticate
 
 from openlp.core.common.registry import Registry
 
+WERKZEUG_VERSION = metadata.version('werkzeug')
+
 
 WERKZEUG_VERSION = metadata.version('werkzeug')
 
