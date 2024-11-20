@@ -187,9 +187,9 @@ def test_resize(media_env):
     mocked_player.resize.assert_called_once()
 
 
-def test_load_video(media_env, settings):
+def test_load_media(media_env, settings):
     """
-    Test that the load_video runs correctly
+    Test that the load_media runs correctly
     """
     # GIVEN: A media controller and a service item
     mocked_slide_controller = MagicMock()
@@ -207,8 +207,8 @@ def test_load_video(media_env, settings):
     media_env.media_controller.media_reset = MagicMock()
     media_env.media_controller.media_play = MagicMock()
     media_env.media_controller.set_controls_visible = MagicMock()
-    # WHEN: load_video() is called
-    media_env.media_controller.load_video(DisplayControllerType.Live, mocked_service_item)
+    # WHEN: load_media() is called
+    media_env.media_controller.load_media(DisplayControllerType.Live, mocked_service_item)
 
     # THEN: The current controller's media should be reset
     #       The volume should be set from the settings
@@ -469,7 +469,7 @@ def test_media_hide(media_env, settings):
 @pytest.mark.parametrize('file_name,media_length', TEST_MEDIA)
 def test_media_length(file_name, media_length, media_env):
     """
-    Check the duration of a few different files via MediaInfo
+    Check the duration of a few different files via QTMediaPlayer
     """
     # GIVEN: a media file
     full_path = TEST_PATH / file_name

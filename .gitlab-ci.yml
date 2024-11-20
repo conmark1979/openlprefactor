@@ -19,6 +19,14 @@ lint-javascript:
     - yarn install
     - yarn lint
 
+test-pypi:
+  stage: test
+  image: $IMAGE_BASE/pypi
+  script:
+    - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
+    - sh scripts/generate_resources.sh
+    - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
+
 test-debian:
   stage: test
   image: $IMAGE_BASE/debian
@@ -82,6 +90,69 @@ test-arch:
 #     - python3 -m pytest --color=no --disable-warnings
 #   only:
 #     - master@openlp/openlp
+
+test-windows:
+  stage: test
+  tags:
+    - saas-windows-medium-amd64
+  script:
+    - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
+    - choco feature enable --name='allowGlobalConfirmation'
+    - "# Installing Python 3.12"
+    - choco install python312
+    - "# Importing PowerShell module for the Chocolatey profile"
+    - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
+    - "# Refreshing the environment"
+    - refreshenv
+    - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles."
+    - $env:QT_QPA_PLATFORM='offscreen'
+    - "# Download the necessary Bluetooth components for QT6 from OpenLP."
+    - $bluetoothFileName = 'bluetooth.zip'
+    - Invoke-WebRequest -OutFile "$env:Temp\$bluetoothFileName" -Uri "https://get.openlp.org/win-sdk/$bluetoothFileName"
+    - "# Extracting the ZIP file."
+    - Expand-Archive -Path "$env:Temp\$bluetoothFileName" -DestinationPath "C:\Windows\System32"
+    - "# Updating pip"
+    - python -m pip install --upgrade pip
+    - "# Installing generic dependencies from pypi"
+    - >
+      pip install alembic
+      beautifulsoup4
+      chardet
+      flask
+      flask-cors
+      lxml
+      Mako
+      mock
+      mysql-connector-python
+      packaging
+      platformdirs
+      psycopg2-binary
+      pyenchant
+      pymediainfo
+      PyMuPDF
+      PySide6
+      pysword
+      pytest
+      pytest-qt
+      QDarkStyle
+      qrcode
+      QtAwesome
+      requests
+      six
+      sqlalchemy
+      waitress
+      websockets
+    - "# Installing Windows only dependencies from pypi"
+    - pip install pyodbc pypiwin32
+    - $pyIcuPackageFileName = 'PyICU-2.14-cp312-cp312-win_amd64.whl'
+    - "# Downloading PyICU for Windows from GitHub"
+    - Invoke-WebRequest -OutFile $pyIcuPackageFileName -Uri https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
+    - "# Installing PyICU for Windows"
+    - pip install $pyIcuPackageFileName
+    - "# Running tests"
+    - pytest --color=no --disable-warnings
+  only:
+    - master@openlp/openlp
 
 test-display:
   stage: test
