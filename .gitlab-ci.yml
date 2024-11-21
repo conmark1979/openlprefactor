@@ -91,11 +91,7 @@ test-arch:
 #   only:
 #     - master@openlp/openlp
 
-test-macos:
-  stage: test
-  tags:
-    - saas-macos-medium-m1
-  image: macos-14-xcode-15
+.pip_dependencies:
   script:
     - "# Updating pip"
     - python -m pip install --upgrade pip
@@ -128,11 +124,20 @@ test-macos:
       sqlalchemy
       waitress
       websockets
+
+test-macos:
+  stage: test
+  tags:
+    - saas-macos-medium-m1
+  image: macos-14-xcode-15
+  script:
+    - !reference [.pip_dependencies, script]
     - "# Installing MacOS only dependencies from PyPI"
     - pip install Pyro5 pyobjc-core pyobjc-framework-Cocoa py-applescript
     - "# Installing PyICU"
     - brew install pkg-config icu4c
-    - PATH="/usr/local/opt/icu4c/bin:/usr/local/opt/icu4c/sbin:$PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/usr/local/opt/icu4c/lib/pkgconfig"
+    - export PATH="/usr/local/opt/icu4c/bin:/usr/local/opt/icu4c/sbin:$PATH"
+    - export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/usr/local/opt/icu4c/lib/pkgconfig"
     - pip install pyicu
     - "# Running tests"
     - pytest --color=no --disable-warnings
@@ -157,37 +162,7 @@ test-windows:
     - Invoke-WebRequest -OutFile "$env:Temp\$bluetoothFileName" -Uri "https://get.openlp.org/win-sdk/$bluetoothFileName"
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$bluetoothFileName" -DestinationPath "C:\Windows\System32"
-    - "# Updating pip"
-    - python -m pip install --upgrade pip
-    - "# Installing generic dependencies from PyPI"
-    - >
-      pip install alembic
-      beautifulsoup4
-      chardet
-      flask
-      flask-cors
-      lxml
-      Mako
-      mock
-      mysql-connector-python
-      packaging
-      platformdirs
-      psycopg2-binary
-      pyenchant
-      pymediainfo
-      PyMuPDF
-      PySide6
-      pysword
-      pytest
-      pytest-qt
-      QDarkStyle
-      qrcode
-      QtAwesome
-      requests
-      six
-      sqlalchemy
-      waitress
-      websockets
+    - !reference [.pip_dependencies, script]
     - "# Installing Windows only dependencies from PyPI"
     - pip install pyodbc pypiwin32
     - $pyIcuPackageFileName = 'PyICU-2.14-cp312-cp312-win_amd64.whl'
