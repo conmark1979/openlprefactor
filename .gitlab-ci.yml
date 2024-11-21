@@ -93,6 +93,8 @@ test-arch:
 
 test-macos:
   stage: test
+  tags:
+    - saas-macos-medium-m1
   image: macos-14-xcode-15
   script:
     - "# Updating pip"
