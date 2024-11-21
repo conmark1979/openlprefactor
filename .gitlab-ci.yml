@@ -93,12 +93,10 @@ test-arch:
 
 test-macos:
   stage: test
-  tags:
-    - saas-macos-medium-m1
   image: macos-14-xcode-15
   script:
-    - "# Installing HomeBrew"
-    - /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    - "# Updating pip"
+    - python -m pip install --upgrade pip
 
 test-windows:
   stage: test
