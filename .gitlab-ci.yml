@@ -125,6 +125,11 @@ test-arch:
       waitress
       websockets
 
+.run_tests:
+  script:
+    - "# Running tests"
+    - pytest --color=no --disable-warnings
+
 test-macos:
   stage: test
   tags:
@@ -141,8 +146,9 @@ test-macos:
     - "# Installing PyICU"
     - brew install pkg-config icu4c
     - pip install pyicu
-    - "# Running tests"
-    - pytest --color=no --disable-warnings
+    - !reference [.run_tests, script]
+# only:
+#    - master@openlp/openlp
 
 test-windows:
   stage: test
@@ -174,8 +180,7 @@ test-windows:
     - Invoke-WebRequest -OutFile $pyIcuPackageFileName -Uri https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
     - "# Installing PyICU for Windows"
     - pip install $pyIcuPackageFileName
-    - "# Running tests"
-    - pytest --color=no --disable-warnings
+    - !reference [.run_tests, script]
   only:
     - master@openlp/openlp
 
