@@ -166,7 +166,9 @@ test-windows:
     - Expand-Archive -Path "$env:Temp\$bluetoothFileName" -DestinationPath "C:\Windows\System32"
     - !reference [.pip_dependencies, script]
     - "# Installing Windows only dependencies from PyPI"
-    - pip install pyodbc pypiwin32
+    - >
+      pip install pyodbc
+      pypiwin32
     - $pyIcuPackageFileName = 'PyICU-2.14-cp312-cp312-win_amd64.whl'
     - "# Downloading PyICU for Windows from GitHub"
     - Invoke-WebRequest -OutFile $pyIcuPackageFileName -Uri https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
