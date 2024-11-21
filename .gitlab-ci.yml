@@ -133,11 +133,13 @@ test-macos:
   script:
     - !reference [.pip_dependencies, script]
     - "# Installing MacOS only dependencies from PyPI"
-    - pip install Pyro5 pyobjc-core pyobjc-framework-Cocoa py-applescript
+    - >
+      pip install py-applescript
+      pyobjc-core
+      pyobjc-framework-Cocoa
+      Pyro5
     - "# Installing PyICU"
     - brew install pkg-config icu4c
-    - export PATH="/usr/local/opt/icu4c/bin:/usr/local/opt/icu4c/sbin:$PATH"
-    - export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/usr/local/opt/icu4c/lib/pkgconfig"
     - pip install pyicu
     - "# Running tests"
     - pytest --color=no --disable-warnings
