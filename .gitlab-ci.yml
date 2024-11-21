@@ -95,7 +95,7 @@ test-macos:
   stage: test
   tags:
     - saas-macos-medium-m1
-   script:
+  script:
     - "# Installing HomeBrew"
     - /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
