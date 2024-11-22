@@ -194,6 +194,5 @@ pages:
         path: coverage.xml
   dependencies:
     - test-debian
-    # - test-macos-intel
   only:
     - master@openlp/openlp
