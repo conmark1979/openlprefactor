@@ -135,13 +135,15 @@ test-windows:
     - choco install python312
     - "# Installing FFmpeg"
     - choco install ffmpeg-full
+    - "# Activate FFmpeg debug logging."
+    - $env:QT_FFMPEG_DEBUG=1 
+    - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles"
+    - $env:QT_QPA_PLATFORM='offscreen'
     - "# Importing PowerShell module for the Chocolatey profile"
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
-    - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles."
-    - $env:QT_QPA_PLATFORM='offscreen'
-    - "# Download the necessary Bluetooth components for QT6 from OpenLP."
+    - "# Download the necessary Bluetooth components for QT6 from OpenLP"
     - $bluetoothFileName = 'bluetooth.zip'
     - Invoke-WebRequest -OutFile "$env:Temp\$bluetoothFileName" -Uri "https://get.openlp.org/win-sdk/$bluetoothFileName"
     - "# Extracting the ZIP file"
