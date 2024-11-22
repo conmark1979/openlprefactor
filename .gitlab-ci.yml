@@ -136,7 +136,9 @@ test-windows:
     - "# Installing FFmpeg"
     - choco install ffmpeg-full
     - "# Activate FFmpeg debug logging."
-    - $env:QT_FFMPEG_DEBUG=1 
+    - $env:QT_FFMPEG_DEBUG=1
+    - "# Force QT Media Backend to Windows."
+    - $env:QT_MEDIA_BACKEND='windows'
     - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles"
     - $env:QT_QPA_PLATFORM='offscreen'
     - "# Importing PowerShell module for the Chocolatey profile"
