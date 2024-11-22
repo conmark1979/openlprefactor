@@ -133,6 +133,8 @@ test-windows:
     - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing Python 3.12"
     - choco install python312
+    - "# Installing FFmpeg"
+    - choco install ffmpeg-full
     - "# Importing PowerShell module for the Chocolatey profile"
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
