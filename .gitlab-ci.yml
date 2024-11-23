@@ -102,7 +102,7 @@ test-arch:
 .run_tests:
   script:
     - "# Running tests"
-    - pytest --disable-warnings
+    - pytest --color=no --disable-warnings
 
 test-macos:
   stage: test
@@ -133,9 +133,6 @@ test-windows:
     - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing Python 3.12"
     - choco install python312
-    - "# Checking if required DLL files exists"
-    - Test-Path -LiteralPath "C:\Windows\System32\avicap32.dll" -PathType leaf
-    - Test-Path -LiteralPath "C:\Windows\System32\msvfw32.dll" -PathType leaf
     - "# Force QT Media Backend to Windows"
     - $env:QT_MEDIA_BACKEND='windows'
     - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles"
@@ -144,11 +141,11 @@ test-windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
-    - "# Download the necessary Bluetooth components for QT6 from OpenLP"
-    - $bluetoothFileName = 'bluetooth.zip'
-    - Invoke-WebRequest -OutFile "$env:Temp\$bluetoothFileName" -Uri "https://get.openlp.org/win-sdk/$bluetoothFileName"
+    - "# Download the necessary DLL files for PySide6 from OpenLP"
+    - $zipFileName = 'RequiredDllFiles.zip'
+    - Invoke-WebRequest -OutFile "$env:Temp\$bluetoothFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
     - "# Extracting the ZIP file"
-    - Expand-Archive -Path "$env:Temp\$bluetoothFileName" -DestinationPath "C:\Windows\System32"
+    - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath "C:\Windows\System32"
     - !reference [.pip_dependencies, script]
     - "# Installing Windows only dependencies from PyPI"
     - >
