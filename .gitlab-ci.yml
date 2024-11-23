@@ -143,7 +143,7 @@ test-windows:
     - refreshenv
     - "# Download the necessary DLL files for PySide6 from OpenLP"
     - $zipFileName = 'RequiredDllFiles.zip'
-    - Invoke-WebRequest -OutFile "$env:Temp\$bluetoothFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath "C:\Windows\System32"
     - !reference [.pip_dependencies, script]
