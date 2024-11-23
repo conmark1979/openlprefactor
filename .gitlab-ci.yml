@@ -102,7 +102,7 @@ test-arch:
 .run_tests:
   script:
     - "# Running tests"
-    - pytest --color=no --disable-warnings
+    - pytest --disable-warnings
 
 test-macos:
   stage: test
@@ -133,12 +133,9 @@ test-windows:
     - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing Python 3.12"
     - choco install python312
-    - "# Installing FFmpeg"
-    - choco install ffmpeg-full
-    - "# Installing VLC"
-    - choco install vlc
-    - "# Activate FFmpeg debug logging"
-    - $env:QT_FFMPEG_DEBUG=1
+    - "# Checking if required DLL files exists"
+    - Test-Path -LiteralPath "C:\Windows\System32\avicap32.dll" -PathType leaf
+    - Test-Path -LiteralPath "C:\Windows\System32\msvfw32.dll" -PathType leaf
     - "# Force QT Media Backend to Windows"
     - $env:QT_MEDIA_BACKEND='windows'
     - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles"
