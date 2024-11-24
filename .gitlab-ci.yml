@@ -128,15 +128,16 @@ test-windows:
   stage: test
   tags:
     - saas-windows-medium-amd64
+  variables:
+    # Force QT Media Backend to Windows
+    QT_MEDIA_BACKEND:'windows'
+    # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
+    QT_QPA_PLATFORM='offscreen'
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing Python 3.12"
     - choco install python312
-    - "# Force QT Media Backend to Windows"
-    - $env:QT_MEDIA_BACKEND='windows'
-    - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles"
-    - $env:QT_QPA_PLATFORM='offscreen'
     - "# Importing PowerShell module for the Chocolatey profile"
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
