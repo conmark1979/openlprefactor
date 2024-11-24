@@ -130,9 +130,9 @@ test-windows:
     - saas-windows-medium-amd64
   variables:
     # Force QT Media Backend to Windows
-    QT_MEDIA_BACKEND:'windows'
+    QT_MEDIA_BACKEND: "windows"
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
-    QT_QPA_PLATFORM='offscreen'
+    QT_QPA_PLATFORM: "offscreen"
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
