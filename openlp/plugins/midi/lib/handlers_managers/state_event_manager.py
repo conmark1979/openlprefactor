@@ -21,7 +21,7 @@
 from functools import wraps
 from PySide6 import QtCore
 from openlp.core.common.mixins import RegistryProperties
-from openlp.core.ui.media import is_looping_playback
+from openlp.core.ui.media import saved_looping_playback as is_looping_playback
 from openlp.plugins.midi.lib.types_definitions.midi_event_action_map import ActionType
 
 
