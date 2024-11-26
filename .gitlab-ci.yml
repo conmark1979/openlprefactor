@@ -22,6 +22,8 @@ lint-javascript:
 test-pypi:
   stage: test
   image: $IMAGE_BASE/pypi
+  variables:
+    QT_QPA_PLATFORM: offscreen
   script:
     - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
     - sh scripts/generate_resources.sh
@@ -84,8 +86,6 @@ test-arch:
       platformdirs
       psycopg2-binary
       pyenchant
-      pymediainfo
-      PyMuPDF
       PySide6
       pysword
       pytest
@@ -109,6 +109,9 @@ test-macos:
   tags:
     - saas-macos-medium-m1
   image: macos-14-xcode-15
+  variables:
+    # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
+    QT_QPA_PLATFORM: "offscreen"
   script:
     - !reference [.pip_dependencies, script]
     - "# Installing MacOS only dependencies from PyPI"
@@ -123,11 +126,21 @@ test-macos:
     - export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/opt/homebrew/opt/icu4c/lib/pkgconfig"
     - pip install pyicu
     - !reference [.run_tests, script]
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "master"
 
 test-windows:
   stage: test
   tags:
     - saas-windows-medium-amd64
+  variables:
+    # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
+    QT_QPA_PLATFORM: "offscreen"
+    # Set the pip cache folder so that we can cache the content
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/pip-cache"
+  cache:
+    paths:
+      - pip-cache
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
@@ -137,23 +150,21 @@ test-windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
-    - "# Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles."
-    - $env:QT_QPA_PLATFORM='offscreen'
-    - "# Download the necessary Bluetooth components for QT6 from OpenLP."
-    - $bluetoothFileName = 'bluetooth.zip'
-    - Invoke-WebRequest -OutFile "$env:Temp\$bluetoothFileName" -Uri "https://get.openlp.org/win-sdk/$bluetoothFileName"
+    - "# Installing Windows Feature 'Server Media Foundation'"
+    - Install-WindowsFeature Server-Media-Foundation
+    - "# Download the necessary files for PySide6 from OpenLP"
+    - $zipFileName = 'requiredfiles.zip'
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
     - "# Extracting the ZIP file"
-    - Expand-Archive -Path "$env:Temp\$bluetoothFileName" -DestinationPath "C:\Windows\System32"
+    - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath "C:\Windows\System32"
     - !reference [.pip_dependencies, script]
     - "# Installing Windows only dependencies from PyPI"
     - >
       pip install pyodbc
       pypiwin32
     - $pyIcuPackageFileName = 'PyICU-2.14-cp312-cp312-win_amd64.whl'
-    - "# Downloading PyICU for Windows from GitHub"
-    - Invoke-WebRequest -OutFile $pyIcuPackageFileName -Uri https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
-    - "# Installing PyICU for Windows"
-    - pip install $pyIcuPackageFileName
+    - "# Installing PyICU for Windows from GitHub"
+    - pip install https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
     - !reference [.run_tests, script]
 
 test-display:
