@@ -19,7 +19,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
 from functools import wraps
-from PyQt5 import QtCore
+from PySide6 import QtCore
 from openlp.core.common.mixins import RegistryProperties
 from openlp.core.ui.media import is_looping_playback
 from openlp.plugins.midi.lib.types_definitions.midi_event_action_map import ActionType
@@ -59,9 +59,9 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
     Accessed by midi controllers to get status type information from the application
     """
     # Listener callback
-    doEventCallbackSignal = QtCore.pyqtSignal([str, int])
+    doEventCallbackSignal = QtCore.Signal(str, int)
     # Triggers the Transmission callback
-    poller_changed = QtCore.pyqtSignal()
+    poller_changed = QtCore.Signal()
 
     def __init__(self):
         """
@@ -213,9 +213,9 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
         if self._prev_state is None:
             self._state = self.get_openlp_state()
 
-    @QtCore.pyqtSlot(list)
-    @QtCore.pyqtSlot(str)
-    @QtCore.pyqtSlot()
+    @QtCore.Slot(list)
+    @QtCore.Slot(str)
+    @QtCore.Slot()
     def on_signal_received_for_state_change(self):
         self._prev_state = self._state.copy()
         self._state = self.get_openlp_state()

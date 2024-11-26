@@ -24,8 +24,8 @@
 
 from types import SimpleNamespace
 # Qt Imports
-from PyQt5 import QtCore, QtWidgets
-from PyQt5.QtCore import QMetaObject, Qt
+from PySide6 import QtCore, QtWidgets
+from PySide6.QtCore import QMetaObject, Qt
 # Settings tab
 from openlp.core.lib.settingstab import SettingsTab
 from openlp.core.common.i18n import translate
@@ -903,7 +903,7 @@ class MidiSettingsTab(SettingsTab):
 
         return duplicate_found, duplicate_action
 
-    @QtCore.pyqtSlot(str)
+    @QtCore.Slot(str)
     def show_duplicate_mapping_message(self, duplicate_action_label):
         # This method will run in the main thread
         # Show message box for duplication

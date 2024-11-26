@@ -37,7 +37,7 @@ from openlp.plugins.midi.lib.midi.transmitter import MidiEventTransmitter
 from openlp.plugins.midi.lib.midi.listener import MidiEventListener
 from openlp.plugins.midi.lib.handlers_managers.state_event_manager import EventStateManager, dict_diff
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 log = logging.getLogger(__name__)
 # TODO: This could be moved to the midi plugin file
@@ -56,7 +56,7 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
     This is the MIDI control service that handles, the states of the MIDI control components and workers.
     Wrapper around the MIDI listener instance.
     """
-    _send_message_signal = QtCore.pyqtSignal(MidiServiceMessage)
+    _send_message_signal = QtCore.Signal(MidiServiceMessage)
 
     def __init__(self, parent=None):
         """
@@ -133,7 +133,7 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
                 #     make_remove_thread(self.listener_worker.__str__())
                 # #     raise("The thread is not stopping. It's likely blocked!")
 
-    @QtCore.pyqtSlot()
+    @QtCore.Slot()
     def handle_poller_signal(self):
         if self.transmitter_worker is not None:
             self.transmitter_worker.handle_state_change(state_mgr.get_state_diff())
