@@ -23,6 +23,8 @@
 """
 
 from types import SimpleNamespace
+from typing import Optional
+
 # Qt Imports
 from PySide6 import QtCore, QtWidgets
 from PySide6.QtCore import QMetaObject, Qt
@@ -120,11 +122,11 @@ class MidiSettingsTab(SettingsTab):
     def __init__(self, parent, title, visible_title, icon_path):
         # The 'midi' identifier should probably be an argument, not hard coded. For now, leaving as is.
         self._current_assignment_ = None
-        self._current_assignment_mel = None
-        self.profile_group = None
-        self.midi_devices_group = None
-        self.midi_actions_group = None
-        self.db_manager = None  # Placeholder, instantiated in initialise()
+        self._current_assignment_mel: Optional[MidiEventListener] = None  # mel => Midi Event Listener
+        self.profile_group: Optional[QtWidgets.QGroupBox] = None  # Qt group element
+        self.midi_devices_group: Optional[QtWidgets.QGroupBox] = None
+        self.midi_actions_group: Optional[QtWidgets.QGroupBox] = None
+        self.db_manager: Optional[MidiProfileManager] = None  # Placeholder, instantiated in initialise()
         self.previous_ui_action_values = {}  # To store previous values for each action
         super(MidiSettingsTab, self).__init__(parent, 'midi', visible_title, icon_path)
 
