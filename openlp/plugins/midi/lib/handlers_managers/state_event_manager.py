@@ -134,7 +134,11 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
         # Locate the correct event and call the event
         callback = self.event_callback_mapping.get(event_key)
         if callback:
-            callback(value)
+            try:
+                callback(value)
+            except Exception as e:
+                # We don't want to crash the thread if there is a problem with the callback.
+                print(f"EventStateManager | ERROR: Callback for event key '{event_key}' failed with exception: {e}")
         else:
             print(f"EventStateManager | No callback found for event key: {event_key}")
             # Handle the case where no callback is found for the gi
