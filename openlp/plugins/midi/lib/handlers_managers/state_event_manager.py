@@ -75,6 +75,8 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
         self._play_action_type = ActionType.TRIGGER
         self.add_receive_event_callback_mappings()
 
+        # List of events that are triggered, meaning a press button that returns to initial state.
+        # The press triggers an action.
         self._triggered_ = {event: False for event in
                             ['event_item_next', 'event_item_previous', 'event_slide_next', 'event_slide_previous']}
 
@@ -94,7 +96,8 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
 
     # ---------------------------------- Used for event reception ----------------------------------
     def add_receive_event_callback_mappings(self):
-        # Mapping of event names to their callbacks
+        # Mapping of event names to their callbacks.
+        # Those callbacks will be executed when a midi event mapped to this event action is detected.
         self.event_callback_mapping = {
             # Callback Group 1: Screen-related actions
             'event_screen_show': self.event_screen_show_cb,
@@ -137,6 +140,7 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
             # Handle the case where no callback is found for the gi
 
     # ---------------------------------- Used for event transmission ----------------------------------
+    # Here we track the state of the application or at least states that we care about, which have event midi mappings.
     def get_openlp_state(self):
         LC = self.live_controller
         MC = self.media_controller
@@ -221,13 +225,16 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
         self._state = self.get_openlp_state()
         self.poller_changed.emit()
 
+    # Callback that checks if the video position and audio level has changed and triggers state acquisition.
+    # If there is no playback nothing is changing particularly.
+    # Media playback requires more frequent updates to accurately track state.
     def on_video_position_change(self):
         if (self.get_current_video_position() != self._state['event_video_seek'] or
                 self.get_audio_level() != self._state['event_video_volume']):
             # Call a signal only when there is actual change
             self.on_signal_received_for_state_change()
 
-    # ================================ List of state check callbacks ================================
+    # ================================ List of state check callbacks i.e. getters ================================
 
     def get_current_live_item_type(self):  # TODO: will that actually be used or should it be removed
         """
@@ -276,7 +283,7 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
                     return index + self._variable_control_velocity_offset  # Position of live item in the service
         return 0
 
-    # ================================ List of event action callbacks ================================
+    # ================================ List of event action callbacks i.e. setters ================================
 
     # ---------------------- # Callback Group 1: Screen-related actions ----------------------
     @error_handling_decorator

@@ -78,6 +78,9 @@ class MidiPlugin(Plugin):
         Registry().set_flag('midi_service_active', False)  # Set to False so that it will wait
         # Midi event service
         self.midi_event_handler = MidiControlService(self)
+        # The plugin initializes the midi service and the UI tab.
+        # It passes itself into MidiControlService, however currently the service doesn't need it.
+        # MidiControlService initializes the whole control service with state and midi listeners and transmitter.
 
     def check_pre_conditions(self):
         """

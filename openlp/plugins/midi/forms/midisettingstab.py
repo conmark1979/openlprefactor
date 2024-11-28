@@ -109,6 +109,8 @@ class MidiSettingsTab(SettingsTab):
     """
     MidiSettingsTab is the MIDI settings tab in the settings dialog.
     """
+
+    # Those are callbacks initiated by the settings configuration window on which the MIDI tab will respond.
     listener_callbacks = {
         'on_cfg_open': {},
         'on_cfg_close': {},
@@ -245,7 +247,7 @@ class MidiSettingsTab(SettingsTab):
         # TODO: is disabled because implementation maybe done or not
         self.deferred_control_mode_checkbox.setDisabled(True)
 
-        # Create a spinner for the control value modulation
+        # Create a spinner for the control value modulation, i.e. modify/transpose all values up or down
         self.control_offset_label = QtWidgets.QLabel('"Go-to" control offset')
         self.control_offset_spinner = QtWidgets.QSpinBox()
         self.control_offset_spinner.setRange(-127, 127)

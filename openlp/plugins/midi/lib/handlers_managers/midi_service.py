@@ -20,8 +20,9 @@
 ##########################################################################
 
 """
-The :mod:`midi_receiver_service` module contains the MIDI receiver service. This service listens for MIDI events in real
-time and performs necessary actions.
+The :mod:`midi_receiver_service` module contains the MIDI receiver service.
+This service listens for MIDI events in real-time and performs necessary actions.
+It handles the threading various elements and threads to connect the relevant signals.
 """
 
 import logging
