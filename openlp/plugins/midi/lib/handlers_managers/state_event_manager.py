@@ -147,7 +147,7 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
     # Here we track the state of the application or at least states that we care about, which have event midi mappings.
     def get_openlp_state(self):
         LC = self.live_controller
-        MC = self.media_controller
+        # MC = self.media_controller
 
         state = {
             # Other state changes
@@ -168,9 +168,9 @@ class EventStateManager(QtCore.QObject, RegistryProperties):
             'event_clear_live': True if LC.service_item else False,
 
             # MIDI event action Group 2: Video item actions
-            'event_video_play': LC.media_info.is_playing,
-            'event_video_pause': not LC.media_info.is_playing and LC.controller_type in MC.current_media_players,
-            'event_video_stop': LC.controller_type not in MC.current_media_players,
+            # 'event_video_play': LC.media_info.is_playing,
+            # 'event_video_pause': not LC.media_info.is_playing and LC.controller_type in MC.current_media_players,
+            # 'event_video_stop': LC.controller_type not in MC.current_media_players,
             'event_video_loop': self.is_video_loop(),
             'event_video_seek': self.get_current_video_position(),
             'event_video_volume': self.get_audio_level(),
