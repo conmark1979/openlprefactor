@@ -614,6 +614,9 @@ class MidiSettingsTab(SettingsTab):
                 self.set_midi_data_value(action, profile_state[action].midi_data)
                 self.midi_msg_type_dropdown[action].blockSignals(False)
                 self.midi_msg_data_spinboxes[action].blockSignals(False)
+
+        for action in self.midi_msg_data_spinboxes.keys():
+            if action in profile_state:
                 # After all values are updated we can manually trigger the callback once to make sure the UI updated
                 self.on_midi_data_ui_state_change_callback(action)
 
