@@ -35,13 +35,13 @@ log = logging.getLogger(__name__)
 
 class Registry(metaclass=Singleton):
     """
-    This is the Component Registry.  It is a singleton object and is used to provide a look up service for common
-    objects.
+    This is the Component Registry. It is a singleton object and is used to provide a lookup service for common
+    objects with optional metadata.
     """
     log.info('Registry loaded')
 
     # Try to get around the AttributeError in tests
-    functions_list = {}
+    functions_list = {}  # TODO: is that still needed as of the latest builds
 
     @classmethod
     def create(cls) -> 'Registry':
@@ -77,51 +77,103 @@ class Registry(metaclass=Singleton):
             warn(f'Service "{key}" not found in list', stacklevel=2)
             return None
 
-    def register(self, key: str, reference: Any):
+    def register(self, key: str, reference: Any, metadata: Optional[RegistryMetadata] = None):
         """
-        Registers a component against a key.
+        Registers a component against a key and stores metadata if provided.
 
-        :param key: The service to be created this is usually a major class like "renderer" or "main_window" .
-        :param reference: The service address to be saved.
+        :param key: The unique key for the service - usually a major class like "renderer" or "main_window".
+        :param reference: The service instance to register.
+        :param metadata: Optional metadata about the service.
         """
-        log.debug(f'Registering object {key}')
+        log.debug(f"Registering object {key}")
         if key in self.service_list:
             trace_error_handler(log)
-            log.error('Duplicate service exception {key}'.format(key=key))
-            raise KeyError('Duplicate service exception {key}'.format(key=key))
-        else:
-            self.service_list[key] = reference
+            log.error(f"Duplicate service exception {key}")
+            raise KeyError(f"Duplicate service exception {key}")
+
+        # Register the reference
+        self.service_list[key] = reference
+
+        # Ensure metadata is initialized or create an empty instance
+        metadata = metadata or RegistryMetadata(
+            key=key,
+            name="",
+            type=None,
+            location="",
+        )
+
+        # Populate missing fields
+        if not metadata.key:
+            metadata.key = key
+        if not metadata.name:
+            metadata.name = key
+        if not metadata.type:
+            metadata.type = RegObjectType.SERVICE
+        if not metadata.location:
+            # Use a fallback location if reference has no __module__ attribute
+            metadata.location = getattr(reference, "__module__", "unknown")
+        if not metadata.description:
+            metadata.description = f"A registered service with key '{key}'."
+
+        # Store the metadata
+        self.metadata_list[key] = metadata
 
     def remove(self, key: str):
         """
-        Removes the registry value from the list based on the key passed in.
+        Removes the registry value and metadata based on the key from the relevant lists.
 
         :param key: The service to be deleted.
         """
         if key in self.service_list:
             del self.service_list[key]
+        if key in self.metadata_list:
+            del self.metadata_list[key]
 
-    def register_function(self, event: str, function: Callable):
+    def register_function(self, event: str, function: Callable, metadata: Optional[RegistryMetadata] = None):
         """
-        Register an event and associated function to be called
+        Register an event and associated function when the event is detected, i.e., event callback function.
 
-        :param event:  The function description like "live_display_hide" where a number of places in the code
-            will/may need to respond to a single action and the caller does not need to understand or know about the
-            recipients.
-        :param function: The function to be called when the event happens.
+        :param event: The event label to which one or more functions like "live_display_hide" need to respond.
+            Number of places in the code base will/may need to respond to a single action event.
+            This is dynamic loose coupling/interfacing, where the caller is not aware of the recipients.
+        :param function: The function to call when the event occurs.
+        :param metadata: Optional metadata about the function.
         """
-        log.debug(f'Registering event {event}')
+        log.debug(f"Registering event {event}")
         if event in self.functions_list:
             self.functions_list[event].append(function)
         else:
             self.functions_list[event] = [function]
+
+        # Ensure metadata is initialized or create an empty instance
+        metadata = metadata or RegistryMetadata(
+            key=event,
+            name="",
+            type=None,
+            location="",
+        )
+
+        # Populate missing fields
+        if not metadata.key:
+            metadata.key = event
+        if not metadata.name:
+            metadata.name = function.__name__
+        if not metadata.type:
+            metadata.type = RegObjectType.FUNCTION
+        if not metadata.location:
+            metadata.location = function.__module__
+        if not metadata.description:
+            metadata.description = f"Handler for event '{event}'."
+
+        # Store the metadata
+        self.metadata_list[event] = metadata
 
     def remove_function(self, event: str, function: Callable):
         """
         Remove an event and associated handler
 
         :param event: The function description..
-        :param function: The function to be called when the event happens.
+        :param function: The function to be removed from the event.
         """
         if event in self.functions_list and function in self.functions_list[event]:
             self.functions_list[event].remove(function)
@@ -136,7 +188,7 @@ class Registry(metaclass=Singleton):
 
     def has(self, service_name: str) -> bool:
         """
-        Returns whether there's any service registered with provided name
+        Returns whether there's any service registered with the provided name.
 
         :param service_name: The service name to be checked
         """
@@ -146,8 +198,8 @@ class Registry(metaclass=Singleton):
         """
         Execute all the handlers associated with the event and return an array of results.
 
-        :param event: The function to be processed
-        :param args:  Parameters to be passed to the function.
+        :param event: The function to be processed.
+        :param args: Parameters to be passed to the function.
         :param kwargs: Parameters to be passed to the function.
         """
         log.debug(f'Running function {event}')
@@ -159,18 +211,17 @@ class Registry(metaclass=Singleton):
                     if result is not None:
                         results.append(result)
                 except TypeError:
-                    # Who has called me can help in debugging
                     trace_error_handler(log)
-                    log.exception('Exception for function {function}'.format(function=function))
+                    log.exception('Exception for function {function}'.format(function=function))  # TODO: simplify?
         else:
             if log.getEffectiveLevel() == logging.DEBUG:
                 trace_error_handler(log)
-                log.error('Event {event} called but not registered'.format(event=event))
+                log.error('Event {event} called but not registered'.format(event=event))  # TODO: simplify?
         return results
 
     def get_flag(self, key: str) -> Any | None:
         """
-        Extracts the working_flag value from the list based on the key passed in
+        Extracts the working_flag value from the list based on the key passed in.
 
         :param key: The flag to be retrieved.
         """
@@ -180,17 +231,47 @@ class Registry(metaclass=Singleton):
             return None
         else:
             trace_error_handler(log)
-            log.error('Working Flag {key} not found in list'.format(key=key))
-            raise KeyError('Working Flag {key} not found in list'.format(key=key))
+            log.error('Working Flag {key} not found in list'.format(key=key))  # TODO: simplify?
+            raise KeyError('Working Flag {key} not found in list'.format(key=key))  # TODO: simplify?
 
-    def set_flag(self, key: str, reference: Any):
+    def set_flag(self, key: str, reference: Any, metadata: Optional[RegistryMetadata] = None):
         """
-        Sets a working_flag based on the key passed in.
+        Sets a working flag and registers metadata if provided.
 
-        :param key: The working_flag to be created this is usually a major class like "renderer" or "main_window" .
-        :param reference: The data to be saved.
+        :param key: The unique key for the working flag.
+        :param reference: The data to associate with the flag.
+        :param metadata: Optional metadata about the flag.
         """
+        log.debug(f"Setting flag {key}")
+
+        # Register the flag
         self.working_flags[key] = reference
+
+        # Ensure metadata is initialized or create an empty instance
+        metadata = metadata or RegistryMetadata(
+            key=key,
+            name="",
+            type=None,
+            location="",
+        )
+
+        # Populate missing fields
+        if not metadata.key:
+            metadata.key = key
+        if not metadata.name:
+            metadata.name = f"Flag: {key}"
+        if not metadata.type:
+            metadata.type = RegObjectType.FLAG
+        if not metadata.location:
+            metadata.location = "registry.working_flags"
+        if not metadata.description:
+            metadata.description = f"Flag value for '{key}'."
+        if metadata.custom_fields is None:
+            metadata.custom_fields = {}
+        metadata.custom_fields["value"] = reference
+
+        # Store the metadata
+        self.metadata_list[key] = metadata
 
     def remove_flag(self, key: str):
         """
