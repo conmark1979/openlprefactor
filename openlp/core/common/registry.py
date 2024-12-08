@@ -408,37 +408,85 @@ class Registry(metaclass=Singleton):
         print("\n=== End of Registry Metadata ===")
 
 
-class RegistryBase(object):
+class RegistryBase:
     """
-    This adds registry components to classes to use at run time.
+    Base class for registering components and lifecycle hooks at runtime.
     """
+
     def __init__(self, *args, **kwargs):
         """
-        Register the class and bootstrap hooks.
+        Register the class and its lifecycle event hooks for bootstrapping.
         """
+
         try:
             super().__init__(*args, **kwargs)
         except TypeError:
             super().__init__()
-        Registry().register(de_hump(self.__class__.__name__), self)
-        Registry().register_function('bootstrap_initialise', self.bootstrap_initialise)
-        Registry().register_function('bootstrap_post_set_up', self.bootstrap_post_set_up)
-        Registry().register_function('bootstrap_completion', self.bootstrap_completion)
+
+        # Get metadata defined by the child class or use the default
+        base_metadata = self.define_metadata()
+
+        if not isinstance(base_metadata, RegistryMetadata):
+            raise TypeError("The define_metadata method must return an instance of RegistryMetadata.")
+
+        # Register the service/component using the base metadata
+        Registry().register(base_metadata.key, self, base_metadata)
+
+        # Register lifecycle hooks dynamically, building on the base metadata
+        self._register_event("bootstrap_initialise", self.bootstrap_initialise, base_metadata)
+        self._register_event("bootstrap_post_set_up", self.bootstrap_post_set_up, base_metadata)
+        self._register_event("bootstrap_completion", self.bootstrap_completion, base_metadata)
+
+    def define_metadata(self) -> RegistryMetadata:
+        """
+        Define and return metadata for the component.
+        This method can be overridden by derived classes to customize metadata.
+
+        :return: A RegistryMetadata instance.
+        """
+        return RegistryMetadata(
+            key=de_hump(self.__class__.__name__),
+            name=self.__class__.__name__,
+            type=RegObjectType.COMPONENT,  # Default to "component"
+            location=self.__class__.__module__,
+            description=f"A registered instance of {self.__class__.__name__}.",
+        )
+
+    def _register_event(self, event_name: str, handler: Callable, base_metadata: RegistryMetadata):
+        """
+        Register an event callback by extending the base metadata.
+
+        :param event_name: The name of the event to register (e.g., "bootstrap_initialise").
+        :param handler: The function to be registered as the event callback.
+        :param base_metadata: The base metadata for the component.
+        """
+        # Build on the base metadata to create event-specific metadata
+        event_metadata = RegistryMetadata(
+            key=f"{base_metadata.key}_{event_name}",
+            name=f"{base_metadata.name} - {event_name.replace('_', ' ').title()}",
+            type=RegObjectType.FUNCTION,  # Mark event callbacks as functions
+            location=base_metadata.location,
+            description=f"{event_name.replace('_', ' ').title()} handler for {base_metadata.name}.",
+            parent=base_metadata.key,  # Link event metadata to the component
+            dependencies=base_metadata.dependencies,
+            custom_fields={**(base_metadata.custom_fields or {}), "event_name": event_name},
+        )
+        Registry().register_function(event_name, handler, event_metadata)
 
     def bootstrap_initialise(self):
         """
-        Dummy method to be overridden
+        Placeholder method to be overridden by subclasses.
         """
         pass
 
     def bootstrap_post_set_up(self):
         """
-        Dummy method to be overridden
+        Placeholder method to be overridden by subclasses.
         """
         pass
 
     def bootstrap_completion(self):
         """
-        Dummy method to be overridden
+        Placeholder method to be overridden by subclasses.
         """
         pass
