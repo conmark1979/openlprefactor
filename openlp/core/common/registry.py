@@ -22,11 +22,12 @@
 Provide Registry Services
 """
 import logging
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 from warnings import warn
 
 from openlp.core.common import Singleton, de_hump, trace_error_handler
 
+from openlp.core.common.regmeta import RegistryMetadata, RegObjectType
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +53,7 @@ class Registry(metaclass=Singleton):
         registry.functions_list = {}
         registry.working_flags = {}
         registry._is_suppressing = False
+        registry.metadata_list: dict[str, RegistryMetadata] = {}  # Unified list for all metadata
         return registry
 
     def toggle_suppressing(self) -> None:
@@ -197,6 +199,28 @@ class Registry(metaclass=Singleton):
         """
         if key in self.working_flags:
             del self.working_flags[key]
+
+    def set_metadata(self, key: str, metadata: RegistryMetadata):
+        """
+        Sets metadata for a specific key in the metadata list.
+
+        :param key: The key for which metadata is being set.
+        :param metadata: The metadata instance to associate with the key.
+        """
+        if not isinstance(metadata, RegistryMetadata):
+            raise TypeError("The metadata must be an instance of RegistryMetadata.")
+        log.debug(f"Setting metadata for key {key}")
+        self.metadata_list[key] = metadata
+
+    def get_metadata(self, key: str) -> Optional[RegistryMetadata]:
+        """
+        Retrieves metadata for a specific key.
+
+        :param key: The key to retrieve metadata for.
+        :return: The metadata associated with the key, or None if not found.
+        """
+        log.debug(f"Retrieving metadata for key {key}")
+        return self.metadata_list.get(key)
 
 
 class RegistryBase(object):
