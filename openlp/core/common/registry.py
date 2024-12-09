@@ -26,6 +26,7 @@ from typing import Any, Callable, Optional
 from warnings import warn
 
 from openlp.core.common import Singleton, de_hump, trace_error_handler
+from tabulate import tabulate
 
 from openlp.core.common.regmeta import RegistryMetadata, RegObjectType
 
@@ -221,6 +222,109 @@ class Registry(metaclass=Singleton):
         """
         log.debug(f"Retrieving metadata for key {key}")
         return self.metadata_list.get(key)
+
+    def print_registry_basic(self):
+        """
+        Print all registered services, functions, and flags in the Registry, formatted as tables.
+        """
+        print("\n=== Registry Contents ===")
+
+        # Format services as a table
+        print("\n--- Registered Services (Key-Value Pairs) ---")
+        if self.service_list:
+            services_table = [
+                [key, type(reference).__name__, reference.__class__.__module__]
+                for key, reference in self.service_list.items()
+            ]
+            print(tabulate(services_table, headers=["Key", "Type", "Module"], tablefmt="grid"))
+        else:
+            print("No registered services.")
+
+        # Format functions as a table with grouped entries
+        print("\n--- Registered Functions (Key-Function Pairs) ---")
+        if self.functions_list:
+            # Grouping functions by event
+            grouped_table = []
+            for event, functions in self.functions_list.items():
+                # Combine all function names and module names into multiline strings
+                function_lines = "\n".join(func.__name__ for func in functions)
+                module_lines = "\n".join(func.__module__ for func in functions)
+                grouped_table.append([event, function_lines, module_lines])
+            print(tabulate(grouped_table, headers=["Event", "Function(s)", "Module(s)"], tablefmt="grid",
+                           stralign="left"))
+        else:
+            print("No registered functions.")
+
+        # Format flags as a table
+        print("\n--- Working Flags (Key-Value Pairs) ---")
+        if self.working_flags:
+            flags_table = [
+                [key, type(value).__name__, value] for key, value in self.working_flags.items()
+            ]
+            print(tabulate(flags_table, headers=["Key", "Type", "Value"], tablefmt="grid"))
+        else:
+            print("No working flags.")
+
+        print("\n=== End of Registry Contents ===\n")
+
+    def print_registry_metadata(
+            self, keys: Optional[List[str]] = None, sort_by: Optional[str] = None
+    ):
+        """
+        Print metadata for specific keys or all keys if None. Optionally sort the table.
+
+        :param keys: List of keys to filter metadata. If None, include all keys.
+        :param sort_by: Column name to sort the table by (e.g., "Name", "Type").
+        """
+        print("\n=== Registry Metadata ===")
+
+        # Filter metadata if keys are provided
+        filtered_metadata = (
+            {key: self.metadata_list[key] for key in keys if key in self.metadata_list}
+            if keys
+            else self.metadata_list
+        )
+
+        if not filtered_metadata:
+            print("No metadata available.")
+            return
+
+        # Create a table structure
+        metadata_table = [
+            [
+                idx + 1,
+                key,
+                metadata.name,
+                metadata.type.value if metadata.type else "N/A",
+                metadata.location,
+                metadata.description or "N/A",
+            ]
+            for idx, (key, metadata) in enumerate(filtered_metadata.items())
+        ]
+
+        # Sort the table by a specific column if specified
+        if sort_by:
+            column_index = {
+                "Index": 0,
+                "Key": 1,
+                "Name": 2,
+                "Type": 3,
+                "Location": 4,
+                "Description": 5,
+            }.get(sort_by, 1)  # Default to "Key" if column not found
+            metadata_table = sorted(metadata_table, key=lambda row: row[column_index])
+
+        # Print the table
+        print(
+            tabulate(
+                metadata_table,
+                headers=["Index", "Key", "Name", "Type", "Location", "Description"],
+                tablefmt="grid",
+                stralign="left",
+            )
+        )
+
+        print("\n=== End of Registry Metadata ===")
 
 
 class RegistryBase(object):
