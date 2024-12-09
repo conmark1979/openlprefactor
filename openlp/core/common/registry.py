@@ -22,7 +22,7 @@
 Provide Registry Services
 """
 import logging
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, List
 from warnings import warn
 
 from openlp.core.common import Singleton, de_hump, trace_error_handler
