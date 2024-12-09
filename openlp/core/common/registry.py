@@ -370,7 +370,34 @@ class Registry(metaclass=Singleton):
             print("No metadata available.")
             return
 
-        # Create a table structure
+        # Convert metadata to a list of tuples for sorting
+        metadata_items = list(filtered_metadata.items())
+
+        # Sort the metadata items if a sort column is specified
+        if sort_by:
+            column_index = {
+                "Key": 0,
+                "Name": 1,
+                "Type": 2,
+                "Location": 3,
+                "Description": 4,
+            }.get(sort_by, 0)  # Default to "Key" if column not found
+
+            # Create a helper function to extract the appropriate field for sorting
+            def sort_key(item):
+                metadata = item[1]
+                fields = [
+                    item[0],  # Key
+                    metadata.name,
+                    metadata.type.value if metadata.type else "N/A",
+                    metadata.location,
+                    metadata.description or "N/A",
+                ]
+                return str(fields[column_index]).lower()  # Case-insensitive sorting
+
+            metadata_items = sorted(metadata_items, key=sort_key)
+
+        # Create the metadata table with indices
         metadata_table = [
             [
                 idx + 1,
@@ -380,20 +407,8 @@ class Registry(metaclass=Singleton):
                 metadata.location,
                 metadata.description or "N/A",
             ]
-            for idx, (key, metadata) in enumerate(filtered_metadata.items())
+            for idx, (key, metadata) in enumerate(metadata_items)
         ]
-
-        # Sort the table by a specific column if specified
-        if sort_by:
-            column_index = {
-                "Index": 0,
-                "Key": 1,
-                "Name": 2,
-                "Type": 3,
-                "Location": 4,
-                "Description": 5,
-            }.get(sort_by, 1)  # Default to "Key" if column not found
-            metadata_table = sorted(metadata_table, key=lambda row: row[column_index])
 
         # Print the table
         print(
