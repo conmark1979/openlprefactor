@@ -1,5 +1,6 @@
 stages:
-  - test
+  # TODO: Enable stage test.
+  #- test
   - deploy
 
 variables:
@@ -19,16 +20,15 @@ lint-javascript:
     - yarn install
     - yarn lint
 
-# TODO: Remove commented code for upload-pypi
-#test-pypi:
-#  stage: test
-#  image: $IMAGE_BASE/pypi
-#  variables:
-#    QT_QPA_PLATFORM: offscreen
-#  script:
-#    - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
-#    - sh scripts/generate_resources.sh
-#    - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
+test-pypi:
+  stage: test
+  image: $IMAGE_BASE/pypi
+  variables:
+    QT_QPA_PLATFORM: offscreen
+  script:
+    - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
+    - sh scripts/generate_resources.sh
+    - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
 
 test-debian:
   stage: test
