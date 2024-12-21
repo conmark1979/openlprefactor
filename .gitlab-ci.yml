@@ -197,11 +197,11 @@ deploy-windows:
   stage: deploy
   extends: test-windows
   script:
-    # - !reference [test-windows, script]
-    - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
-    - choco feature enable --name='allowGlobalConfirmation'
+    - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
+    - "# Refreshing the environment"
+    - refreshenv
     - "# Installing HTML Help Workshop"
     - choco install html-help-workshop
     - "# Installing pyinstaller"
