@@ -1,10 +1,10 @@
 stages:
-  # TODO: Enable stage test.
-  #- test
+  - test
   - deploy
 
 variables:
   IMAGE_BASE: $CI_REGISTRY/openlp/runners
+  TEST_DEPLOY_WINDOWS: "true"
 
 lint-python:
   stage: test
@@ -12,6 +12,8 @@ lint-python:
   script:
     - sh scripts/generate_resources.sh
     - flake8
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 lint-javascript:
   stage: test
@@ -19,6 +21,8 @@ lint-javascript:
   script:
     - yarn install
     - yarn lint
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-pypi:
   stage: test
@@ -29,6 +33,8 @@ test-pypi:
     - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-debian:
   stage: test
@@ -45,6 +51,8 @@ test-debian:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-ubuntu:
   stage: test
@@ -52,6 +60,8 @@ test-ubuntu:
   script:
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-fedora:
   stage: test
@@ -60,6 +70,8 @@ test-fedora:
     - sh scripts/generate_resources.sh
     #    - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
     - xwfb-run -c weston -s \\-geometry -s 1024x768x24 -- pytest
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-arch:
   stage: test
@@ -67,6 +79,8 @@ test-arch:
   script:
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 .pip_dependencies:
   script:
@@ -129,6 +143,7 @@ test-macos:
     - !reference [.run_tests, script]
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-windows:
   stage: test
@@ -167,6 +182,8 @@ test-windows:
     - "# Installing PyICU for Windows from GitHub"
     - pip install https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
     - !reference [.run_tests, script]
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-display:
   stage: test
@@ -174,6 +191,8 @@ test-display:
   script:
     - yarn install
     - yarn test --browsers ChromiumHeadlessCI
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 deploy-windows:
   stage: deploy
@@ -196,15 +215,15 @@ deploy-windows:
   rules:
     - if: $CI_COMMIT_TAG
 
-# TODO: Remove commented code for upload-pypi
-#upload-pypi:
-#  stage: deploy
-#  image: $IMAGE_BASE/debian
-#  script:
-#    - python3 setup.py sdist bdist_wheel
-#    - twine upload dist/*
-#  rules:
-#    - if: $CI_COMMIT_TAG
+upload-pypi:
+  stage: deploy
+  image: $IMAGE_BASE/debian
+  script:
+    - python3 setup.py sdist bdist_wheel
+    - twine upload dist/*
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 pages:
   stage: deploy
