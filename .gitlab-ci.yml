@@ -198,6 +198,7 @@ deploy-windows:
   stage: deploy
   extends: test-windows
   script:
+    - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset
     - "# Installing HTML Help Workshop"
