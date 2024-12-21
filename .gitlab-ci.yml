@@ -143,7 +143,6 @@ test-macos:
     - !reference [.run_tests, script]
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
-    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-windows:
   stage: test
