@@ -198,10 +198,10 @@ deploy-windows:
   extends: test-windows
   script:
     # - !reference [test-windows, script]
-    - "# Install .NET Framework 3.5 feature files from Windows Update"
-    - DISM /Online /Enable-Feature /FeatureName:NetFx3 /All
+    - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
+    - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing WiX Toolset"
-    - choco install wixtoolset
+    - choco install wixtoolset --ignore-dependencies
     - "# Installing HTML Help Workshop"
     - choco install html-help-workshop
     - "# Installing pyinstaller"
