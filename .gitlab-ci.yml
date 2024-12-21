@@ -195,14 +195,15 @@ deploy-windows:
   rules:
     - if: $CI_COMMIT_TAG
 
-upload-pypi:
-  stage: deploy
-  image: $IMAGE_BASE/debian
-  script:
-    - python3 setup.py sdist bdist_wheel
-    - twine upload dist/*
-  rules:
-    - if: $CI_COMMIT_TAG
+# TODO: Remove commented code for upload-pypi
+#upload-pypi:
+#  stage: deploy
+#  image: $IMAGE_BASE/debian
+#  script:
+#    - python3 setup.py sdist bdist_wheel
+#    - twine upload dist/*
+#  rules:
+#    - if: $CI_COMMIT_TAG
 
 pages:
   stage: deploy
