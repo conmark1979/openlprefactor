@@ -126,7 +126,7 @@ test-macos:
     - export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/opt/homebrew/opt/icu4c/lib/pkgconfig"
     - pip install pyicu
     - !reference [.run_tests, script]
-   rules:
+  rules:
     - if: $CI_COMMIT_BRANCH == "master"
 
 test-windows:
