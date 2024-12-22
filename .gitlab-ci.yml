@@ -209,7 +209,7 @@ deploy-windows:
     - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
-    - $pyInstallerDirectory = "pyinstaller-$((Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName)"
+    - $pyInstallerDirectory = "pyinstaller-$((Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName.SubString(1))"
     - Set-Location ".\$pyInstallerDirectory"
     - Set-Location ".\$pyInstallerDirectory"
     - Set-Location ".\bootloader"
