@@ -209,7 +209,7 @@ deploy-windows:
     - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
-    - Set-Location Join-Path -Path (Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName -ChildPath 'bootloader'
+    - Set-Location (Join-Path -Path (Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName -ChildPath 'bootloader')
     - "# Building the boot loader"
     - python ./waf all --target-arch=64bit
     - Set-Location '..'
