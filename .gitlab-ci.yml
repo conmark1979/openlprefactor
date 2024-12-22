@@ -198,7 +198,6 @@ deploy-windows:
   extends: test-windows
   script:
     - !reference [test-windows, script]
-    - Set-Location '..'
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
     - "# Refreshing the environment"
@@ -210,7 +209,10 @@ deploy-windows:
     - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
-    - Set-Location (Join-Path -Path (Get-Item ".\$pyInstallerPackageFileName").BaseName -ChildPath 'bootloader')
+    - $pyInstallerDirectory = "pyinstaller-$(Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName"
+    - Set-Location ".\$pyInstallerDirectory"
+    - Set-Location ".\$pyInstallerDirectory"
+    - Set-Location ".\bootloader"
     - "# Building the boot loader"
     - python ./waf all --target-arch=64bit
     - Set-Location '..'
