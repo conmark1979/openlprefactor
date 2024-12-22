@@ -204,14 +204,23 @@ deploy-windows:
     - refreshenv
     - "# Installing HTML Help Workshop"
     - choco install html-help-workshop
-    - "# Installing pyinstaller"
-    - pip install --no-warn-script-location pyinstaller
+    - "# Downloading pyinstaller from GitHub"
+    - $pyInstallerPackageFileName = 'v6.11.1.zip'
+    - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
+    - "# Extracting the ZIP file"
+    - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
+    - Set-Location Join-Path -Path (Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName -ChildPath 'bootloader'
+    - "# Building the boot loader"
+    - python ./waf all --target-arch=64bit
+    - Set-Location '..'
+    - python setup.py install
+    - Set-Location '..'
     - "# Downloading the necessary files for packaging from OpenLP"
     - $zipFileName = 'packaging-master.zip'
     - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/openlp/packaging/-/archive/master/$zipFileName"
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
-    - Set-Location packaging-master
+    - Set-Location (Get-Item "$env:Temp\$zipFileName").BaseName
     - "# Starting creating Windows MSI and Portable"
     - python builders/windows-builder.py --release $CI_COMMIT_TAG --skip-update --config windows/config-appveyor.ini --branch $CI_PROJECT_DIR --portable
   rules:
