@@ -204,6 +204,8 @@ deploy-windows:
     - refreshenv
     - "# Installing HTML Help Workshop"
     - choco install html-help-workshop
+    - "# Installing MuPDF"
+    - choco install mupdf
     - "# Downloading pyinstaller from GitHub"
     - $pyInstallerPackageFileName = 'v6.11.1.zip'
     - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
@@ -223,7 +225,7 @@ deploy-windows:
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - Set-Location (Get-Item "$env:Temp\$zipFileName").BaseName
     - "# Starting creating Windows MSI and Portable"
-    - python builders/windows-builder.py --release $CI_COMMIT_TAG --skip-update --config windows/config-appveyor.ini --branch $CI_PROJECT_DIR --portable
+    - python builders/windows-builder.py --release $CI_COMMIT_TAG --skip-update --config ../windows/config-gitlab.ini --branch $CI_PROJECT_DIR --portable
   rules:
     - if: $CI_COMMIT_TAG
 
