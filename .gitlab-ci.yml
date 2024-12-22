@@ -210,9 +210,7 @@ deploy-windows:
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
     - $pyInstallerDirectory = "pyinstaller-$((Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName.SubString(1))"
-    - Set-Location ".\$pyInstallerDirectory"
-    - Set-Location ".\$pyInstallerDirectory"
-    - Set-Location ".\bootloader"
+    - Set-Location ".\$pyInstallerDirectory\bootloader"
     - "# Building the boot loader"
     - python ./waf all --target-arch=64bit
     - Set-Location '..'
