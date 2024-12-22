@@ -214,6 +214,7 @@ deploy-windows:
     - "# Building the boot loader"
     - python ./waf all --target-arch=64bit
     - Set-Location '..'
+    - pip install setuptools
     - python setup.py install
     - Set-Location '..'
     - "# Downloading the necessary files for packaging from OpenLP"
