@@ -222,9 +222,9 @@ deploy-windows:
     - "# Installing HTML Help Workshop"
     - choco install html-help-workshop
     - !reference [.recompile_boot_loader_pyinstaller, script]
-    - "# Downloading the necessary files for packaging from OpenLP"
-    - $zipFileName = 'packaging-master.zip'
-    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/openlp/packaging/-/archive/master/$zipFileName"
+    - "# Downloading the necessary files for packaging from GitLab"
+    - $zipFileName = 'packaging-add-gitlab-configs.zip'
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/openlp/packaging/-/archive/add-gitlab-configs/$zipFileName"
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - Set-Location (Get-Item "$env:Temp\$zipFileName").BaseName
