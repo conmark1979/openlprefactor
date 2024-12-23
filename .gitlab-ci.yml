@@ -221,7 +221,7 @@ deploy-windows:
     - refreshenv
     - "# Installing HTML Help Workshop"
     - choco install html-help-workshop
-    - !reference [recompile_boot_loader_pyinstaller, script]
+    - !reference [.recompile_boot_loader_pyinstaller, script]
     - "# Downloading the necessary files for packaging from OpenLP"
     - $zipFileName = 'packaging-master.zip'
     - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/openlp/packaging/-/archive/master/$zipFileName"
