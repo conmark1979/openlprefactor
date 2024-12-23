@@ -219,8 +219,6 @@ deploy-windows:
     - choco install wixtoolset --ignore-dependencies
     - "# Refreshing the environment"
     - refreshenv
-    - "# Installing HTML Help Workshop"
-    - choco install html-help-workshop
     - "# Installing VLC"
     - choco install vlc
     - !reference [.recompile_boot_loader_pyinstaller, script]
