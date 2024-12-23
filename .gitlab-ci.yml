@@ -119,6 +119,23 @@ test-arch:
     - "# Running tests"
     - pytest --color=no --disable-warnings
 
+.recompile_boot_loader_pyinstaller:
+  # It is necessary to recompile the boot loader of pyinstaller to prevent antivirus false positives.
+  # See: https://github.com/pyinstaller/pyinstaller/blob/develop/.github/ISSUE_TEMPLATE/antivirus.md
+  script:
+    - $pyInstallerVersion = '6.11.1'
+    - "# Downloading pyinstaller from GitHub"
+    - $pyInstallerPackageFileName = "v$pyInstallerVersion.zip"
+    - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
+    - "# Extracting the ZIP file"
+    - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
+    - Set-Location ".\pyinstaller-$pyInstallerVersion\bootloader"
+    - "# Building the boot loader"
+    - python ./waf all --target-arch=64bit
+    - Set-Location '..'
+    - pip install .
+    - Set-Location '..'
+
 test-macos:
   stage: test
   tags:
@@ -204,20 +221,7 @@ deploy-windows:
     - refreshenv
     - "# Installing HTML Help Workshop"
     - choco install html-help-workshop
-    - "# Installing MuPDF"
-    - choco install mupdf
-    - "# Downloading pyinstaller from GitHub"
-    - $pyInstallerPackageFileName = 'v6.11.1.zip'
-    - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
-    - "# Extracting the ZIP file"
-    - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
-    - $pyInstallerDirectory = "pyinstaller-$((Get-Item "$env:Temp\$pyInstallerPackageFileName").BaseName.SubString(1))"
-    - Set-Location ".\$pyInstallerDirectory\bootloader"
-    - "# Building the boot loader"
-    - python ./waf all --target-arch=64bit
-    - Set-Location '..'
-    - pip install .
-    - Set-Location '..'
+    - !reference [recompile_boot_loader_pyinstaller, script]
     - "# Downloading the necessary files for packaging from OpenLP"
     - $zipFileName = 'packaging-master.zip'
     - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/openlp/packaging/-/archive/master/$zipFileName"
