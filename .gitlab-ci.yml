@@ -221,6 +221,14 @@ deploy-windows:
     - refreshenv
     - "# Installing VLC"
     - choco install vlc
+    - "# Installing 7-Zip"
+    - choco install 7zip
+    - "# Downloading PortableApps Installer and Launcher from OpenLP"
+    - "# because the installers of offer no silent install."
+    - $7zipFileName = 'portable-setup.7z'
+    - Invoke-WebRequest -OutFile "$env:Temp\$7zipFileName" -Uri "https://get.openlp.org/win-sdk/$7zipFileName"
+    - Set-Location '..'
+    - 7z x -bd -y "$env:Temp\$7zipFileName"
     - !reference [.recompile_boot_loader_pyinstaller, script]
     - "# Downloading the necessary files for packaging from GitLab"
     - $repositoryName = 'packaging'
