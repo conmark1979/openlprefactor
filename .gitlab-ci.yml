@@ -4,7 +4,6 @@ stages:
 
 variables:
   IMAGE_BASE: $CI_REGISTRY/openlp/runners
-  TEST_DEPLOY_WINDOWS: "true"
 
 lint-python:
   stage: test
@@ -29,8 +28,6 @@ test-pypi:
     - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
-  rules:
-    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-debian:
   stage: test
@@ -238,7 +235,7 @@ upload-pypi:
     - python3 setup.py sdist bdist_wheel
     - twine upload dist/*
   rules:
-    - if: $CI_COMMIT_TAG && $TEST_DEPLOY_WINDOWS != "true"
+    - if: $CI_COMMIT_TAG
 
 pages:
   stage: deploy
