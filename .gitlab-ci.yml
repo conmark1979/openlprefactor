@@ -213,7 +213,7 @@ deploy-windows:
     - !reference [.recompile_boot_loader_pyinstaller, script]
     - "# Downloading the necessary files for packaging from GitLab"
     - $repositoryName = 'packaging'
-    - $branchName = 'master'
+    - $branchName = 'remove-vlc'
     - $zipFileName = "$repositoryName-$branchName.zip"
     - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/$CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileName"
     - "# Extracting the ZIP file"
