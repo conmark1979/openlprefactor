@@ -73,7 +73,7 @@ test-arch:
 
 .pip_dependencies:
   script:
-    - "# Updating pip"
+    - "# Updating PIP"
     - python -m pip install --upgrade pip
     - "# Installing generic dependencies from PyPI"
     - >
@@ -109,15 +109,15 @@ test-arch:
     - pytest --color=no --disable-warnings
 
 .recompile_boot_loader_pyinstaller:
-  # It is necessary to recompile the boot loader of pyinstaller to prevent antivirus false positives.
+  # It is necessary to recompile the boot loader of PyInstaller to prevent antivirus false positives.
   # See: https://github.com/pyinstaller/pyinstaller/blob/develop/.github/ISSUE_TEMPLATE/antivirus.md
   script:
     - $pyInstallerVersion = '6.11.1'
-    - "# Downloading pyinstaller from GitHub"
-    - $pyInstallerPackageFileName = "v$pyInstallerVersion.zip"
-    - Invoke-WebRequest -OutFile "$env:Temp\$pyInstallerPackageFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$pyInstallerPackageFileName
+    - "# Downloading PyInstaller from GitHub"
+    - $zipFileName = "v$pyInstallerVersion.zip"
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri https://github.com/pyinstaller/pyinstaller/archive/refs/tags/$zipFileName
     - "# Extracting the ZIP file"
-    - Expand-Archive -Path "$env:Temp\$pyInstallerPackageFileName" -DestinationPath .
+    - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - Set-Location ".\pyinstaller-$pyInstallerVersion\bootloader"
     - "# Building the boot loader"
     - python ./waf all --target-arch=64bit
@@ -157,7 +157,7 @@ test-windows:
   variables:
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
     QT_QPA_PLATFORM: "offscreen"
-    # Set the pip cache folder so that we can cache the content
+    # Set the PIP cache folder so that we can cache the content
     PIP_CACHE_DIR: "$CI_PROJECT_DIR/pip-cache"
   cache:
     paths:
