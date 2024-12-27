@@ -201,7 +201,7 @@ deploy-windows:
     - "# Refreshing the environment"
     - refreshenv
     - "# Downloading PortableApps Installer and Launcher from OpenLP"
-    - "# because the installers of offer no silent install."
+    - "# because the installers of PortableApps offer no silent install."
     - $zipFileName = 'PortableApps.zip'
     - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
     - Set-Location '..'
