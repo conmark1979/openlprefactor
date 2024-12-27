@@ -60,6 +60,7 @@ test-fedora:
   image: $IMAGE_BASE/fedora
   script:
     - sh scripts/generate_resources.sh
+    # - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
     - xwfb-run -c weston -s \\-geometry -s 1024x768x24 -- pytest
 
 test-arch:
@@ -202,14 +203,13 @@ deploy-windows:
     - choco install wixtoolset --ignore-dependencies
     - "# Refreshing the environment"
     - refreshenv
-    - "# Installing 7-Zip"
-    - choco install 7zip
     - "# Downloading PortableApps Installer and Launcher from OpenLP"
     - "# because the installers of offer no silent install."
-    - $7zipFileName = 'portable-setup.7z'
-    - Invoke-WebRequest -OutFile "$env:Temp\$7zipFileName" -Uri "https://get.openlp.org/win-sdk/$7zipFileName"
+    - $zipFileName = 'PortableApps.zip'
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
     - Set-Location '..'
-    - 7z x -bd -y "$env:Temp\$7zipFileName"
+    - "# Extracting the ZIP file"
+    - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - !reference [.recompile_boot_loader_pyinstaller, script]
     - "# Downloading the necessary files for packaging from GitLab"
     - $repositoryName = 'packaging'
