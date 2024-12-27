@@ -216,19 +216,19 @@ deploy-windows:
     - $repositoryName = 'packaging'
     - $branchName = 'master'
     - $zipFileName = "$repositoryName-$branchName.zip"
-    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/$CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileName"
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/$env:CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileName"
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - Set-Location (Get-Item "$env:Temp\$zipFileName").BaseName
     - "# Starting creating Windows MSI and Portable"
-    - python builders/windows-builder.py --release $CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $CI_PROJECT_DIR --portable
+    - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
     - "# Uploading Windows MSI and Portable to https://get.openlp.org"
-    - Set-Location 'dist'
+    - Set-Location '$env:CI_PROJECT_DIR\dist'
     - $env:SSH_PRIVATE_KEY | Out-File -FilePath ~\.ssh\id_rsa
     - ssh-add ~/.ssh/id_rsa
-    - ssh openlp@$OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG"
-    - scp *.exe openlp@$($OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
-    - scp *.msi openlp@$($OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
+    - ssh openlp@$env:OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG"
+    - scp *.exe openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
+    - scp *.msi openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
   artifacts:
     name: "$CI_COMMIT_REF_SLUG"
     paths:
