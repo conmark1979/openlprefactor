@@ -224,10 +224,7 @@ deploy-windows:
     - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
     - "# Uploading Windows MSI and Portable to https://get.openlp.org"
     - New-Item -Path '~' -Name '.ssh' -ItemType 'directory'
-    - $env:SSH_PRIVATE_KEY | Out-File -FilePath ~\.ssh\id_rsa
-    - "# Below line is necessary to set the correct encoding and line endings."
-    - (Get-Content ~\.ssh\id_rsa) | Set-Content ~\.ssh\id_rsa
-    - Get-Service -Name ssh-agent | Set-Service -StartupType Manual
+    - $env:SSH_PRIVATE_KEY | Out-File -FilePath ~\.ssh\id_rsa -Encoding 'ascii'
     - Start-Service ssh-agent
     - ssh-add "$env:USERPROFILE\.ssh\id_rsa"
     - ssh openlp@$env:OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG"
