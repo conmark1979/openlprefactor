@@ -166,7 +166,7 @@ test-windows:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing Python 3.12"
-    - choco install python312 --params "/InstallDir32:C:\Python312 (x86)"
+    - choco install python312
     - "# Importing PowerShell module for the Chocolatey profile"
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
@@ -220,10 +220,8 @@ deploy-windows:
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - Set-Location (Get-Item "$env:Temp\$zipFileName").BaseName
-    - "# Starting creating Windows MSI and Portable 64-bit"
+    - "# Starting creating Windows MSI and Portable"
     - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
-    - "# Starting creating Windows MSI and Portable 32-bit"
-    - C:\Python312 (x86)\python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
     - "# Uploading Windows MSI and Portable to https://get.openlp.org"
     - New-Item -Path '~' -Name '.ssh' -ItemType 'directory'
     - $env:SSH_PRIVATE_KEY | Out-File -FilePath ~\.ssh\id_rsa
