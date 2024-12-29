@@ -225,7 +225,8 @@ deploy-windows:
     - "# Uploading Windows MSI and Portable to https://get.openlp.org"
     - Set-Service -Name ssh-agent -StartupType Manual
     - Start-Service -Name ssh-agent
-    - $env:SSH_PRIVATE_KEY | & ssh-add.exe -
+    - $env:SSH_PRIVATE_KEY.Length
+    - [System.Text.Encoding]::ASCII.GetString([System.Text.Encoding]::ASCII.GetBytes($env:SSH_PRIVATE_KEY)) | & ssh-add.exe -
     - ssh openlp@$env:OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG"
     - scp "$env:CI_PROJECT_DIR\dist\*.exe" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
     - scp "$env:CI_PROJECT_DIR\dist\*.msi" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
