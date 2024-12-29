@@ -225,6 +225,7 @@ deploy-windows:
     - "# Starting creating Windows MSI and Portable"
     - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
     - "# Uploading Windows MSI and Portable to https://get.openlp.org"
+    - Set-Service -Name ssh-agent -StartupType Manual
     - >
       & "$env:ProgramFiles\OpenSSH-Win64\ssh-agent.exe" -s
     - $env:SSH_PRIVATE_KEY | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
