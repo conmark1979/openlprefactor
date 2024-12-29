@@ -221,6 +221,8 @@ deploy-windows:
   #  SSH_PRIVATE_KEY:
   #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
+    - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
+    - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing OpenSSH"
     - choco install openssh
     - "# Refreshing the environment"
