@@ -221,6 +221,10 @@ deploy-windows:
   #  SSH_PRIVATE_KEY:
   #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
+    - "# Installing OpenSSH"
+    - choco install openssh
+    - "# Refreshing the environment"
+    - refreshenv
     - Set-Service -Name ssh-agent -StartupType Manual
     - >
       & "$env:ProgramFiles\OpenSSH-Win64\ssh-agent.exe" -s
