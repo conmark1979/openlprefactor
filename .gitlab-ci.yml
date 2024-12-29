@@ -229,17 +229,10 @@ deploy-windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
-    - New-Item -Path '~' -Name '.ssh' -ItemType 'directory'
-    - $env:SSH_PRIVATE_KEY | Out-File -FilePath ~\.ssh\id_rsa -Encoding 'ascii'
-    - Get-Service -Name ssh-agent | Set-Service -StartupType Manual
-    - Start-Service ssh-agent
-    - Get-Item  ~\.ssh\id_rsa
-    - Get-Acl ~\.ssh\id_rsa
-    - Cmd /c Icacls ~\.ssh\id_rsa /c /t /Inheritance:d
-    - Cmd /c Icacls ~\.ssh\id_rsa /c /t /Grant %UserName%:F
-    - Cmd /c Icacls ~\.ssh\id_rsa /c /t /Remove Administrator BUILTIN\Administrators BUILTIN Everyone System Users
-    - Get-Acl ~\.ssh\id_rsa
-    - ssh-add "$env:USERPROFILE\.ssh\id_rsa"
+    - Set-Service -Name ssh-agent -StartupType Manual
+    - >
+      & "$env:ProgramFiles\OpenSSH-Win64\ssh-agent.exe" -s
+    - echo "$env:SSH_PRIVATE_KEY" | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
