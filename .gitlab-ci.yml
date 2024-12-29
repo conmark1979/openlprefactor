@@ -202,6 +202,8 @@ deploy-windows:
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
+    - "# Installing OpenSSH"
+    - choco install openssh
     - "# Refreshing the environment"
     - refreshenv
     - "# Downloading PortableApps Installer and Launcher from OpenLP"
@@ -223,11 +225,9 @@ deploy-windows:
     - "# Starting creating Windows MSI and Portable"
     - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
     - "# Uploading Windows MSI and Portable to https://get.openlp.org"
-    - New-Item -Path '~' -Name '.ssh' -ItemType 'directory'
-    - $env:SSH_PRIVATE_KEY | Out-File -FilePath '~\.ssh\id_rsa' -Encoding 'ascii'
-    - Set-Service -Name ssh-agent -StartupType Manual
-    - Start-Service -Name ssh-agent
-    - Get-Content -Path '~\.ssh\id_rsa' | & ssh-add.exe -
+    - >
+      & "$env:ProgramFiles\OpenSSH-Win64\ssh-agent.exe" -s
+    - $env:SSH_PRIVATE_KEY | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
     - ssh openlp@$env:OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG"
     - scp "$env:CI_PROJECT_DIR\dist\*.exe" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
     - scp "$env:CI_PROJECT_DIR\dist\*.msi" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
