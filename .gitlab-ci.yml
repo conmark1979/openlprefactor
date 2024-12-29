@@ -225,6 +225,8 @@ deploy-windows:
     - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing OpenSSH"
     - choco install openssh
+    - "# Importing PowerShell module for the Chocolatey profile"
+    - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
     - Set-Service -Name ssh-agent -StartupType Manual
