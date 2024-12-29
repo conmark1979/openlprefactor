@@ -234,7 +234,8 @@ deploy-windows:
     - Get-Service -Name ssh-agent | Set-Service -StartupType Manual
     - Start-Service ssh-agent
     - Get-Item  ~\.ssh\id_rsa
-    - ssh-add -v "$env:USERPROFILE\.ssh\id_rsa"
+    - Get-Acl ~\.ssh\id_rsa
+    - ssh-add "$env:USERPROFILE\.ssh\id_rsa"
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
