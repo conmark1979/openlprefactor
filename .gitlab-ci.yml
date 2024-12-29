@@ -214,12 +214,12 @@ test-display:
 deploy-windows:
   stage: deploy
   extends: test-windows
-  #id_tokens:
-  #  VAULT_ID_TOKEN:
-  #    aud: https://vault.openlp.io
-  #secrets:
-  #  SSH_PRIVATE_KEY:
-  #    vault: deployment/openlp.io/ssh@ssh_private_key
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://vault.openlp.io
+  secrets:
+    SSH_PRIVATE_KEY:
+      vault: deployment/openlp.io/ssh@ssh_private_key
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
