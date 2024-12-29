@@ -214,17 +214,17 @@ test-display:
 deploy-windows:
   stage: deploy
   extends: test-windows
-  id_tokens:
-    VAULT_ID_TOKEN:
-      aud: https://vault.openlp.io
-  secrets:
-    SSH_PRIVATE_KEY:
-      vault: deployment/openlp.io/ssh@ssh_private_key
+  #id_tokens:
+  #  VAULT_ID_TOKEN:
+  #    aud: https://vault.openlp.io
+  #secrets:
+  #  SSH_PRIVATE_KEY:
+  #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
     - Set-Service -Name ssh-agent -StartupType Manual
     - >
       & "$env:ProgramFiles\OpenSSH-Win64\ssh-agent.exe" -s
-    - $env:SSH_PRIVATE_KEY | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
+    - echo $env:SSH_PRIVATE_KEY | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
