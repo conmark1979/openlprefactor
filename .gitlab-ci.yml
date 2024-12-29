@@ -13,6 +13,8 @@ lint-python:
   script:
     - sh scripts/generate_resources.sh
     - flake8
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 lint-javascript:
   stage: test
@@ -20,6 +22,8 @@ lint-javascript:
   script:
     - yarn install
     - yarn lint
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-pypi:
   stage: test
