@@ -48,6 +48,8 @@ test-debian:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-ubuntu:
   stage: test
@@ -55,6 +57,8 @@ test-ubuntu:
   script:
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-fedora:
   stage: test
@@ -63,6 +67,8 @@ test-fedora:
     - sh scripts/generate_resources.sh
     # - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
     - xwfb-run -c weston -s \\-geometry -s 1024x768x24 -- pytest
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-arch:
   stage: test
@@ -70,6 +76,8 @@ test-arch:
   script:
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 .pip_dependencies:
   script:
@@ -187,6 +195,8 @@ test-windows:
     - "# Installing PyICU for Windows from GitHub"
     - pip install https://github.com/cgohlke/pyicu-build/releases/download/v2.14/$pyIcuPackageFileName
     - !reference [.run_tests, script]
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 test-display:
   stage: test
@@ -194,11 +204,23 @@ test-display:
   script:
     - yarn install
     - yarn test --browsers ChromiumHeadlessCI
+  rules:
+    - if: $TEST_DEPLOY_WINDOWS != "true"
 
 deploy-windows:
   stage: deploy
   extends: test-windows
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://vault.openlp.io
+  secrets:
+    SSH_PRIVATE_KEY:
+      vault: deployment/openlp.io/ssh@ssh_private_key
   script:
+    - Set-Service -Name ssh-agent -StartupType Manual
+    - >
+      & "$env:ProgramFiles\OpenSSH-Win64\ssh-agent.exe" -s
+    - $env:SSH_PRIVATE_KEY | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
