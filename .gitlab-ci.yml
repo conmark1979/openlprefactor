@@ -123,6 +123,14 @@ test-arch:
     - pip install .
     - Set-Location '..'
 
+.set_variables_for_packaging:
+  script:
+    - "# Downloading the necessary files for packaging from GitLab"
+    - $repositoryName = 'packaging'
+    - $branchName = 'remove-documentation-argument'
+    - $directoryNamePackaging = "$repositoryName-$branchName"
+    - $zipFileNamePackaging = "$directoryNamePackaging.zip"
+
 test-macos:
   stage: test
   tags:
@@ -210,15 +218,12 @@ build-windows:
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - !reference [.recompile_boot_loader_pyinstaller, script]
-    - "# Downloading the necessary files for packaging from GitLab"
-    - $repositoryName = 'packaging'
-    - $branchName = 'master'
-    - $zipFileName = "$repositoryName-$branchName.zip"
-    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://gitlab.com/$env:CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileName"
+    - !reference [.set_variables_for_packaging, script]
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileNamePackaging" -Uri "https://gitlab.com/$env:CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileNamePackaging"
     - "# Extracting the ZIP file"
-    - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
-    - Set-Location (Get-Item "$env:Temp\$zipFileName").BaseName
-    - "# Starting creating Windows MSI and Portable"
+    - Expand-Archive -Path "$env:Temp\$zipFileNamePackaging" -DestinationPath .
+    - Set-Location $directoryNamePackaging
+    - "# Creating Windows MSI and Portable"
     - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
   artifacts:
     name: $CI_COMMIT_REF_SLUG
@@ -228,7 +233,37 @@ build-windows:
   rules:
     - if: $CI_COMMIT_TAG
 
-deploy-windows:
+build-macos:
+  stage: build
+  tags:
+    - saas-macos-medium-m1
+  image: macos-14-xcode-15
+  variables:
+    # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
+    QT_QPA_PLATFORM: "offscreen"
+  extends: test-macos
+  script:
+    - !reference [test-macos, script]
+    - "# Installing dmgbuild tool"
+    - pip install --no-warn-script-location dmgbuild
+    - "# Building enchant needed for pyenchant with brew"
+    - brew install enchant
+    - !reference [.set_variables_for_packaging, script]
+    - curl -o "$TMPDIR/$zipFileNamePackaging" "https://gitlab.com/$CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileNamePackaging"
+    - "# Extracting the ZIP file"
+    - unzip "$TMPDIR/$zipFileNamePackaging"
+    - cd $directoryNamePackaging
+    - "# Creating MacOS Installer"
+    - python builders/macosx-builder.py --release $CI_COMMIT_TAG --skip-update --config osx/config-gitlab.ini --branch $CI_PROJECT_DIR
+  artifacts:
+    name: $CI_COMMIT_REF_SLUG
+    paths:
+      - dist
+    expire_in: 1 days
+  rules:
+    - if: $CI_COMMIT_TAG
+
+deploy-installers-for-windows-and-macos:
   stage: deploy
   image: $IMAGE_BASE/ssh
   script:
