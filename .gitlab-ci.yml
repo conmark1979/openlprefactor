@@ -230,7 +230,7 @@ build-windows:
 
 deploy-windows:
   stage: deploy
-  image: $IMAGE_BASE/angular
+  image: $IMAGE_BASE/ssh
   script:
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
