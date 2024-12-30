@@ -224,9 +224,9 @@ deploy-windows:
     - Set-Service -Name ssh-agent -StartupType Manual
     - Start-Service -Name ssh-agent
     - >
-      "$env:SSH_PRIVATE_KEY`n"
+      $env:SSH_PRIVATE_KEY + [Environment]::NewLine
     - >
-      "$env:SSH_PRIVATE_KEY`n" | & ssh-add -
+      ($env:SSH_PRIVATE_KEY + [Environment]::NewLine) | & ssh-add -
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
