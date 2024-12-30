@@ -251,7 +251,7 @@ build-windows:
 
 deploy-windows:
   stage: deploy
-  image: $IMAGE_BASE/debian
+  image: $IMAGE_BASE/angular
   #id_tokens:
   #  VAULT_ID_TOKEN:
   #    aud: https://vault.openlp.io
