@@ -215,12 +215,6 @@ test-display:
 build-windows:
   stage: build
   extends: test-windows
-  #id_tokens:
-  #  VAULT_ID_TOKEN:
-  #    aud: https://vault.openlp.io
-  #secrets:
-  #  SSH_PRIVATE_KEY:
-  #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
@@ -258,6 +252,12 @@ build-windows:
 deploy-windows:
   stage: deploy
   image: $IMAGE_BASE/debian
+  #id_tokens:
+  #  VAULT_ID_TOKEN:
+  #    aud: https://vault.openlp.io
+  #secrets:
+  #  SSH_PRIVATE_KEY:
+  #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
