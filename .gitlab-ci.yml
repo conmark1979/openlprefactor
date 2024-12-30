@@ -212,7 +212,7 @@ test-display:
   rules:
     - if: $TEST_DEPLOY_WINDOWS != "true"
 
-deploy-windows:
+build-windows:
   stage: build
   extends: test-windows
   #id_tokens:
@@ -222,7 +222,7 @@ deploy-windows:
   #  SSH_PRIVATE_KEY:
   #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
-    #- !reference [test-windows, script]
+    - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
     - "# Installing OpenSSH"
@@ -255,10 +255,8 @@ deploy-windows:
   rules:
     - if: $CI_COMMIT_TAG
 
-upload-windows:
+deploy-windows:
   stage: deploy
-  dependencies:
-    - deploy-windows
   image: $IMAGE_BASE/debian
   script:
     - mkdir -p ~/.ssh
