@@ -212,7 +212,7 @@ test-display:
     - if: $TEST_DEPLOY_WINDOWS != "true"
 
 deploy-windows:
-  stage: deploy
+  stage: build
   extends: test-windows
   #id_tokens:
   #  VAULT_ID_TOKEN:
