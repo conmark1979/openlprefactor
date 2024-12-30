@@ -227,7 +227,7 @@ deploy-windows:
     - choco install dos2unix
     - Set-Service -Name ssh-agent -StartupType Manual
     - Start-Service -Name ssh-agent
-    - $env:SSH_PRIVATE_KEY | dos2unix | & ssh-add -
+    - $env:SSH_PRIVATE_KEY | unix2dos | & ssh-add -
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
