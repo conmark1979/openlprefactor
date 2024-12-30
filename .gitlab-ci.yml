@@ -258,6 +258,9 @@ pages:
   stage: deploy
   image: $IMAGE_BASE/debian
   script:
+    # - fixpaths linux.coverage
+    # - fixpaths macos.coverage
+    # - python3-coverage combine linux.coverage macos.coverage
     - mv linux.coverage .coverage
     - python3-coverage html
     - mv htmlcov public
