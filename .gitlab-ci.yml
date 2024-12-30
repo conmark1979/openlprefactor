@@ -221,13 +221,9 @@ deploy-windows:
   #  SSH_PRIVATE_KEY:
   #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
-    - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
-    - choco feature enable --name='allowGlobalConfirmation'
-    - "# Installing Dos2Unix"
-    - choco install dos2unix
     - Set-Service -Name ssh-agent -StartupType Manual
     - Start-Service -Name ssh-agent
-    - $env:SSH_PRIVATE_KEY | unix2dos | & ssh-add -
+    - $env:SSH_PRIVATE_KEY_WINDOWS | & ssh-add -
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
