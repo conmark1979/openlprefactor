@@ -200,8 +200,6 @@ build-windows:
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
-    - "# Installing OpenSSH"
-    - choco install openssh
     - "# Refreshing the environment"
     - refreshenv
     - "# Downloading PortableApps Installer and Launcher from OpenLP"
