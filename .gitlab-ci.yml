@@ -221,11 +221,7 @@ deploy-windows:
   #  SSH_PRIVATE_KEY:
   #    vault: deployment/openlp.io/ssh@ssh_private_key
   script:
-    - Set-Service -Name ssh-agent -StartupType Manual
-    - Start-Service -Name ssh-agent
-    - $env:SSH_PRIVATE_KEY_WINDOWS.Length
-    - $env:SSH_PRIVATE_KEY_WINDOWS | & ssh-add -
-    - !reference [test-windows, script]
+    #- !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
     - "# Installing OpenSSH"
@@ -250,21 +246,29 @@ deploy-windows:
     - Set-Location (Get-Item "$env:Temp\$zipFileName").BaseName
     - "# Starting creating Windows MSI and Portable"
     - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
-    - "# Uploading Windows MSI and Portable to https://get.openlp.org"
-    - Set-Service -Name ssh-agent -StartupType Manual
-    - >
-      & "$env:ProgramFiles\OpenSSH-Win64\ssh-agent.exe" -s
-    - $env:SSH_PRIVATE_KEY | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
-    - ssh openlp@$env:OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG"
-    - scp "$env:CI_PROJECT_DIR\dist\*.exe" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
-    - scp "$env:CI_PROJECT_DIR\dist\*.msi" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
   artifacts:
-    name: "$CI_COMMIT_REF_SLUG"
+    name: $CI_COMMIT_REF_SLUG
     paths:
       - dist
     expire_in: 30 days
   rules:
     - if: $CI_COMMIT_TAG
+
+upload-windows:
+  stage: deploy
+  dependencies:
+    - deploy-windows
+  image: $IMAGE_BASE/debian
+  script:
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - eval $(ssh-agent -s)
+    - ssh-add ~/.ssh/id_rsa
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - ssh openlp@$env:OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG"
+    - scp "dist\*.exe" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
+    - scp "dist\*.msi" openlp@$($env:OPENLP_HOST):/home/openlp/sites/get.openlp.org/www/$env:CI_COMMIT_TAG/
 
 upload-pypi:
   stage: deploy
