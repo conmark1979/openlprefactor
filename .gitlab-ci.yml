@@ -257,7 +257,7 @@ deploy-windows:
   #    aud: https://vault.openlp.io
   #secrets:
   #  SSH_PRIVATE_KEY:
-  #    vault: deployment/openlp.io/ssh@ssh_private_key
+  #    vault: deployment/openlp.io/ssh@private_key
   script:
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
@@ -266,8 +266,9 @@ deploy-windows:
     - ssh-add ~/.ssh/id_rsa
     - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
     - ssh openlp@$OPENLP_HOST "mkdir -p /home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG"
-    - scp "dist\*.exe" openlp@$OPENLP_HOST:/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
-    - scp "dist\*.msi" openlp@$OPENLP_HOST:/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
+    - cd dist
+    - scp *.exe openlp@$OPENLP_HOST:/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
+    - scp *.msi openlp@$OPENLP_HOST:/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
   rules:
     - if: $CI_COMMIT_TAG
 
