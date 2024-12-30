@@ -215,6 +215,12 @@ test-display:
 build-windows:
   stage: build
   extends: test-windows
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://vault.openlp.io
+  secrets:
+    SSH_PRIVATE_KEY:
+      vault: deployment/openlp.io/ssh@private_key
   script:
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
