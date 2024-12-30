@@ -223,7 +223,8 @@ deploy-windows:
   script:
     - Set-Service -Name ssh-agent -StartupType Manual
     - Start-Service -Name ssh-agent
-    - "$env:SSH_PRIVATE_KEY`n"
+    - >
+      "$env:SSH_PRIVATE_KEY`n"
     - >
       "$env:SSH_PRIVATE_KEY`n" | & "$env:ProgramFiles\OpenSSH-Win64\ssh-add.exe" -
     - !reference [test-windows, script]
