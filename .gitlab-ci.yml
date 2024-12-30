@@ -71,7 +71,7 @@ test-arch:
 
 .pip_dependencies:
   script:
-    - "# Updating PIP"
+    - "# Updating pip"
     - python -m pip install --upgrade pip
     - "# Installing generic dependencies from PyPI"
     - >
@@ -155,7 +155,7 @@ test-windows:
   variables:
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
     QT_QPA_PLATFORM: "offscreen"
-    # Set the PIP cache folder so that we can cache the content
+    # Set the pip cache folder so that we can cache the content
     PIP_CACHE_DIR: "$CI_PROJECT_DIR/pip-cache"
   cache:
     paths:
