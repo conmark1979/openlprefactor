@@ -223,6 +223,7 @@ deploy-windows:
   script:
     - Set-Service -Name ssh-agent -StartupType Manual
     - Start-Service -Name ssh-agent
+    - $env:SSH_PRIVATE_KEY_WINDOWS.Length
     - $env:SSH_PRIVATE_KEY_WINDOWS | & ssh-add -
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
