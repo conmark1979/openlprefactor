@@ -249,11 +249,10 @@ build-macos:
     - pip install macholib
     - "# Installing PyInstaller"
     - pip install pyinstaller
-    - "# Installing PyEnchant"
-    - pip install pyenchant
+    - "# Installing Enchant"
+    - pip install enchant
     - "# Building enchant needed for pyenchant with brew"
     - brew install enchant
-    - brew install pyenchant
     - "# Downloading the necessary files for packaging from GitLab"
     - curl -o "$TMPDIR/$PACKAGING_ZIP_FILE_NAME" "https://gitlab.com/$CI_PROJECT_NAMESPACE/$PACKAGING_REPOSITORY_NAME/-/archive/$PACKAGING_BRANCH_NAME/$PACKAGING_ZIP_FILE_NAME"
     - "# Extracting the ZIP file"
