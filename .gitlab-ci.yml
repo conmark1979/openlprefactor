@@ -247,6 +247,8 @@ build-macos:
     - pip install --no-warn-script-location dmgbuild
     - "# Installing macholib"
     - pip install macholib
+    - "# Installing PyInstaller"
+    - pip install pyinstaller
     - "# Building enchant needed for pyenchant with brew"
     - brew install enchant
     - "# Downloading the necessary files for packaging from GitLab"
