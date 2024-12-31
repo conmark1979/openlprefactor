@@ -6,6 +6,10 @@ stages:
 variables:
   IMAGE_BASE: $CI_REGISTRY/openlp/runners
   OPENLP_HOST: "new.openlp.io"
+  PACKAGING_REPOSITORY_NAME: "packaging"
+  PACKAGING_BRANCH_NAME: "remove-documentation-argument"
+  PACKAGING_DIRECTORY_NAME: "$PACKAGING_REPOSITORY_NAME-$PACKAGING_BRANCH_NAME"
+  PACKAGING_ZIP_FILE_NAME: "$PACKAGING_DIRECTORY_NAME.zip"
   TEST_DEPLOY: "true"
 
 lint-python:
@@ -126,14 +130,6 @@ test-arch:
     - pip install .
     - Set-Location '..'
 
-.set_variables_for_packaging:
-  script:
-    - "# Downloading the necessary files for packaging from GitLab"
-    - $repositoryName = 'packaging'
-    - $branchName = 'remove-documentation-argument'
-    - $directoryNamePackaging = "$repositoryName-$branchName"
-    - $zipFileNamePackaging = "$directoryNamePackaging.zip"
-
 test-macos:
   stage: test
   tags:
@@ -221,11 +217,11 @@ build-windows:
     - "# Extracting the ZIP file"
     - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath .
     - !reference [.recompile_boot_loader_pyinstaller, script]
-    - !reference [.set_variables_for_packaging, script]
-    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileNamePackaging" -Uri "https://gitlab.com/$env:CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileNamePackaging"
+    - "# Downloading the necessary files for packaging from GitLab"
+    - Invoke-WebRequest -OutFile "$env:Temp\$env:PACKAGING_ZIP_FILE_NAME" -Uri "https://gitlab.com/$env:CI_PROJECT_NAMESPACE/$env:PACKAGING_REPOSITORY_NAME/-/archive/$env:PACKAGING_BRANCH_NAME/$env:PACKAGING_ZIP_FILE_NAME"
     - "# Extracting the ZIP file"
-    - Expand-Archive -Path "$env:Temp\$zipFileNamePackaging" -DestinationPath .
-    - Set-Location $directoryNamePackaging
+    - Expand-Archive -Path "$env:Temp\$env:PACKAGING_ZIP_FILE_NAME" -DestinationPath .
+    - Set-Location $env:PACKAGING_DIRECTORY_NAME
     - "# Creating Windows MSI and Portable"
     - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
   artifacts:
@@ -251,11 +247,11 @@ build-macos:
     - pip install --no-warn-script-location dmgbuild
     - "# Building enchant needed for pyenchant with brew"
     - brew install enchant
-    - !reference [.set_variables_for_packaging, script]
-    - curl -o "$TMPDIR/$zipFileNamePackaging" "https://gitlab.com/$CI_PROJECT_NAMESPACE/$repositoryName/-/archive/$branchName/$zipFileNamePackaging"
+    - "# Downloading the necessary files for packaging from GitLab"
+    - curl -o "$TMPDIR/$PACKAGING_ZIP_FILE_NAME" "https://gitlab.com/$CI_PROJECT_NAMESPACE/$PACKAGING_REPOSITORY_NAME/-/archive/$PACKAGING_BRANCH_NAME/$PACKAGING_ZIP_FILE_NAME"
     - "# Extracting the ZIP file"
-    - unzip "$TMPDIR/$zipFileNamePackaging"
-    - cd $directoryNamePackaging
+    - unzip "$TMPDIR/$PACKAGING_ZIP_FILE_NAME"
+    - cd $PACKAGING_DIRECTORY_NAME
     - "# Creating MacOS Installer"
     - python builders/macosx-builder.py --release $CI_COMMIT_TAG --skip-update --config osx/config-gitlab.ini --branch $CI_PROJECT_DIR
   artifacts:
@@ -280,6 +276,7 @@ deploy-installers-for-windows-and-macos:
     - cd dist
     - scp *.exe openlp@$OPENLP_HOST:/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
     - scp *.msi openlp@$OPENLP_HOST:/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
+    - scp *.dmg openlp@$OPENLP_HOST:/home/openlp/sites/get.openlp.org/www/$CI_COMMIT_TAG/
   rules:
     - if: $CI_COMMIT_TAG
 
