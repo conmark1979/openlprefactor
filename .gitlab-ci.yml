@@ -245,6 +245,8 @@ build-macos:
     - !reference [test-macos, script]
     - "# Installing dmgbuild tool"
     - pip install --no-warn-script-location dmgbuild
+    - "# Installing macholib"
+    - pip install macholib
     - "# Building enchant needed for pyenchant with brew"
     - brew install enchant
     - "# Downloading the necessary files for packaging from GitLab"
