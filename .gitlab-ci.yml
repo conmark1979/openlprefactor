@@ -249,6 +249,8 @@ build-macos:
     - pip install macholib
     - "# Installing PyInstaller"
     - pip install pyinstaller
+    - "# Installing PyEnchant"
+    - pip install pyenchant
     - "# Building enchant needed for pyenchant with brew"
     - brew install enchant
     - "# Downloading the necessary files for packaging from GitLab"
