@@ -140,7 +140,7 @@ test-macos:
     QT_QPA_PLATFORM: "offscreen"
   script:
     - !reference [.pip_dependencies, script]
-    - "# Installing MacOS only dependencies from PyPI"
+    - "# Installing macOS only dependencies from PyPI"
     - >
       pip install py-applescript
       pyobjc-core
@@ -247,19 +247,20 @@ build-macos:
     - pip install --no-warn-script-location dmgbuild
     - "# Installing macholib"
     - pip install macholib
+    - "# Building enchant needed for pyenchant with brew"
+    - brew update
+    - brew install enchant
+    - "# Installing PyEnchant"
+    - pip install pyenchant
     - "# Installing PyInstaller"
     - pip install pyinstaller
-    - "# Installing Enchant"
-    - pip install enchant
-    - "# Building enchant needed for pyenchant with brew"
-    - brew install enchant
     - "# Downloading the necessary files for packaging from GitLab"
     - curl -o "$TMPDIR/$PACKAGING_ZIP_FILE_NAME" "https://gitlab.com/$CI_PROJECT_NAMESPACE/$PACKAGING_REPOSITORY_NAME/-/archive/$PACKAGING_BRANCH_NAME/$PACKAGING_ZIP_FILE_NAME"
     - "# Extracting the ZIP file"
     - unzip "$TMPDIR/$PACKAGING_ZIP_FILE_NAME"
     - cd $PACKAGING_DIRECTORY_NAME
-    - "# Creating MacOS Installer"
-    - python builders/macosx-builder.py --release $CI_COMMIT_TAG --skip-update --config osx/config-gitlab.ini --branch $CI_PROJECT_DIR
+    - "# Creating macOS Installer"
+    - python builders/macos-builder.py --release $CI_COMMIT_TAG --skip-update --config macos/config-gitlab.ini --branch $CI_PROJECT_DIR
   artifacts:
     name: $CI_COMMIT_REF_SLUG
     paths:
