@@ -250,9 +250,8 @@ build-macos:
     - "# Building enchant needed for pyenchant with brew"
     - brew update
     - brew install enchant
+    - find / -name libenchant-2.2.dylib
     - PYENCHANT_LIBRARY_PATH=/opt/homebrew/lib/libenchant-2.2.dylib
-    - "# Installing PyEnchant"
-    - pip install pyenchant
     - "# Installing PyInstaller"
     - pip install pyinstaller
     - "# Downloading the necessary files for packaging from GitLab"
