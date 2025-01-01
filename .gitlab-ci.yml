@@ -146,6 +146,7 @@ test-macos:
       pyobjc-core
       pyobjc-framework-Cocoa
       Pyro5
+    - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
     - "# Installing PyICU"
     - brew install pkg-config icu4c
     - export PATH="$PATH:/opt/homebrew/opt/icu4c/bin:/opt/homebrew/opt/icu4c/sbin"
@@ -248,7 +249,6 @@ build-macos:
     - "# Installing macholib"
     - pip install macholib
     - "# Building enchant needed for pyenchant with brew"
-    - brew update
     - brew install enchant
     - export PYENCHANT_LIBRARY_PATH=/opt/homebrew/lib/libenchant-2.2.dylib
     - "# Installing PyInstaller"
