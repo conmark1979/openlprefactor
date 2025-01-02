@@ -23,14 +23,13 @@ Package to test the openlp.core.ui.media package.
 """
 from pathlib import Path
 
-from unittest import skipUnless
 from unittest.mock import MagicMock, patch
 
 import pytest
 from PyQt5 import QtCore
 
 from openlp.core.state import State
-from openlp.core.common.platform import is_linux, is_macosx
+from openlp.core.common.platform import is_macosx
 from openlp.core.common.registry import Registry
 from openlp.core.common.settings import Settings
 from openlp.core.ui import DisplayControllerType, HideMode
