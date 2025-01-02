@@ -97,7 +97,7 @@ test-ubuntu:
       pymediainfo
       PyQt5
       PyQtWebEngine
-      PySide6
+      PySide6 # This one is necessary to provide the lrelease tool for compiling the translations.
       pysword
       pytest
       pytest-qt
@@ -148,6 +148,7 @@ test-macos:
       pyobjc-core
       pyobjc-framework-Cocoa
       Pyro5
+      python-vlc
     - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
     - export HOMEBREW_NO_ENV_HINTS=TRUE
     - "# Installing PyICU"
@@ -231,7 +232,7 @@ build-windows:
     - Expand-Archive -Path "$env:Temp\$env:PACKAGING_ZIP_FILE_NAME" -DestinationPath .
     - Set-Location $env:PACKAGING_DIRECTORY_NAME
     - "# Creating Windows MSI and Portable"
-    - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
+    - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --use-qt5 --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
   artifacts:
     name: $CI_COMMIT_REF_SLUG
     paths:
@@ -266,7 +267,7 @@ build-macos:
     - unzip "$TMPDIR/$PACKAGING_ZIP_FILE_NAME"
     - cd $PACKAGING_DIRECTORY_NAME
     - "# Creating macOS Installer"
-    - python builders/macos-builder.py --release $CI_COMMIT_TAG --skip-update --config macos/config-gitlab.ini --branch $CI_PROJECT_DIR
+    - python builders/macos-builder.py --release $CI_COMMIT_TAG --use-qt5 --skip-update --config macos/config-gitlab.ini --branch $CI_PROJECT_DIR
   artifacts:
     name: $CI_COMMIT_REF_SLUG
     paths:
