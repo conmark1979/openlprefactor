@@ -156,9 +156,11 @@ test-macos:
     - export PATH="$PATH:/opt/homebrew/opt/icu4c/bin:/opt/homebrew/opt/icu4c/sbin"
     - export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:/opt/homebrew/opt/icu4c/lib/pkgconfig"
     - pip install pyicu
+    - "# Installing libmediainfo"
+    - brew install libmediainfo
     - !reference [.run_tests, script]
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
+  #rules:
+  #  - if: $CI_COMMIT_BRANCH == "master"
 
 test-windows:
   stage: test
