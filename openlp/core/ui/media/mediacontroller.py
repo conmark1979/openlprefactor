@@ -48,7 +48,7 @@ from openlp.core.ui.slidecontroller import SlideController
 from openlp.core.ui.media import MediaState, ItemMediaInfo, MediaType, parse_optical_path, parse_stream_path, \
     get_volume, toggle_looping_playback, is_looping_playback, save_volume
 from openlp.core.ui.media.remote import register_views
-from openlp.core.ui.media.vlcplayer import VlcPlayer, get_vlc
+from openlp.core.ui.media.vlcplayer import VlcPlayer
 from openlp.core.ui.media.vlcplayerpl import VlcPlayerPL
 
 
