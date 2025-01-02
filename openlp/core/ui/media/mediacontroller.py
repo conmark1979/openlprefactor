@@ -111,8 +111,7 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         self.vlc_playerpl = VlcPlayerPL(self)
         State().add_service('mediacontroller', 0)
         State().add_service('media_live', 0)
-        has_vlc = get_vlc()
-        if has_vlc and pymediainfo_available:
+        if pymediainfo_available:
             State().update_pre_conditions('mediacontroller', True)
             State().update_pre_conditions('media_live', True)
         else:
@@ -135,12 +134,10 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
                 message_type = MessageType.Information
             else:
                 packages = []
-                if not has_vlc:
-                    packages.append('python3-vlc')
                 if not pymediainfo_available:
                     packages.append('python3-pymediainfo')
                 message = generic_message + '\n\n' + ', '.join(packages)
-                if not has_vlc and is_linux(distro='fedora'):
+                if is_linux(distro='fedora'):
                     message += '\n\n' + fedora_rpmfusion
             State().missing_text('media_live', message, message_type)
         return True
