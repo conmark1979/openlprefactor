@@ -185,6 +185,8 @@ test-windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
+    - "# Installing Windows Feature 'Server Media Foundation'"
+    - Install-WindowsFeature Server-Media-Foundation
     - !reference [.pip_dependencies, script]
     - "# Installing Windows only dependencies from PyPI"
     - >
