@@ -213,6 +213,8 @@ build-windows:
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
+    - "# Installing Qt 5 SDK"
+    - choco install qt5-default
     - "# Refreshing the environment"
     - refreshenv
     - "# Downloading PortableApps Installer and Launcher from OpenLP"
