@@ -48,7 +48,7 @@ from openlp.core.ui.slidecontroller import SlideController
 from openlp.core.ui.media import MediaState, ItemMediaInfo, MediaType, parse_optical_path, parse_stream_path, \
     get_volume, toggle_looping_playback, is_looping_playback, save_volume
 from openlp.core.ui.media.remote import register_views
-from openlp.core.ui.media.vlcplayer import VlcPlayer
+from openlp.core.ui.media.vlcplayer import VlcPlayer, get_vlc
 from openlp.core.ui.media.vlcplayerpl import VlcPlayerPL
 
 
@@ -111,7 +111,8 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         self.vlc_playerpl = VlcPlayerPL(self)
         State().add_service('mediacontroller', 0)
         State().add_service('media_live', 0)
-        if pymediainfo_available:
+        has_vlc = get_vlc()
+        if has_vlc and pymediainfo_available:
             State().update_pre_conditions('mediacontroller', True)
             State().update_pre_conditions('media_live', True)
         else:
@@ -134,10 +135,12 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
                 message_type = MessageType.Information
             else:
                 packages = []
+                if not has_vlc:
+                    packages.append('python3-vlc')
                 if not pymediainfo_available:
                     packages.append('python3-pymediainfo')
                 message = generic_message + '\n\n' + ', '.join(packages)
-                if is_linux(distro='fedora'):
+                if not has_vlc and is_linux(distro='fedora'):
                     message += '\n\n' + fedora_rpmfusion
             State().missing_text('media_live', message, message_type)
         return True
