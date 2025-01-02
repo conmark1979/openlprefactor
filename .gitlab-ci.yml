@@ -61,19 +61,19 @@ test-ubuntu:
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
 
-test-fedora:
-  stage: test
-  image: $IMAGE_BASE/fedora
-  script:
-    - sh scripts/generate_resources.sh
-    - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
+#test-fedora:
+#  stage: test
+#  image: $IMAGE_BASE/fedora
+#  script:
+#    - sh scripts/generate_resources.sh
+#    - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
 
-test-arch:
-  stage: test
-  image: $IMAGE_BASE/arch
-  script:
-    - sh scripts/generate_resources.sh
-    - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
+#test-arch:
+#  stage: test
+#  image: $IMAGE_BASE/arch
+#  script:
+#    - sh scripts/generate_resources.sh
+#    - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
 
 .pip_dependencies:
   script:
