@@ -66,8 +66,7 @@ test-fedora:
   image: $IMAGE_BASE/fedora
   script:
     - sh scripts/generate_resources.sh
-    # - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
-    - xwfb-run -c weston -s \\-geometry -s 1024x768x24 -- pytest
+    - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
 
 test-arch:
   stage: test
