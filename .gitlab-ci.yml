@@ -165,8 +165,6 @@ test-windows:
   variables:
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
     QT_QPA_PLATFORM: "offscreen"
-    QT_OPENGL: "software"
-    QT_QUICK_BACKEND: "software"
     # Set the pip cache folder so that we can cache the content
     PIP_CACHE_DIR: "$CI_PROJECT_DIR/pip-cache"
   cache:
