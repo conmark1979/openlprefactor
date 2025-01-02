@@ -173,8 +173,8 @@ test-windows:
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
-    - "# Installing Python 3.12"
-    - choco install python312
+    - "# Installing Python 3.11"
+    - choco install python311
     - "# Importing PowerShell module for the Chocolatey profile"
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
