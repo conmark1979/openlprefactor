@@ -79,7 +79,7 @@ test-ubuntu:
   script:
     - "# Updating pip"
     - python -m pip install --upgrade pip
-    - "# Installing generic dependencies from PyPI"
+    - "# Installing generic dependencies from PyPI (PySide6 is necessary to provide the lrelease tool for compiling the translations)"
     - >
       pip install alembic
       beautifulsoup4
@@ -97,7 +97,7 @@ test-ubuntu:
       pymediainfo
       PyQt5
       PyQtWebEngine
-      PySide6 # This one is necessary to provide the lrelease tool for compiling the translations.
+      PySide6
       pysword
       pytest
       pytest-qt
