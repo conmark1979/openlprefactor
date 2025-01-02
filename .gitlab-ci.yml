@@ -7,9 +7,10 @@ variables:
   IMAGE_BASE: $CI_REGISTRY/openlp/runners
   OPENLP_HOST: "new.openlp.io"
   PACKAGING_REPOSITORY_NAME: "packaging"
-  PACKAGING_BRANCH_NAME: "master"
+  PACKAGING_BRANCH_NAME: "remove-documentation-argument"
   PACKAGING_DIRECTORY_NAME: "$PACKAGING_REPOSITORY_NAME-$PACKAGING_BRANCH_NAME"
   PACKAGING_ZIP_FILE_NAME: "$PACKAGING_DIRECTORY_NAME.zip"
+  TEST_DEPLOY: "true"
 
 lint-python:
   stage: test
@@ -34,6 +35,8 @@ test-pypi:
     - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
+   rules:
+    - if: $TEST_DEPLOY != "true"
 
 test-debian:
   stage: test
@@ -291,7 +294,7 @@ upload-pypi:
     - python3 setup.py sdist bdist_wheel
     - twine upload dist/*
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG && $TEST_DEPLOY != "true"
 
 pages:
   stage: deploy
