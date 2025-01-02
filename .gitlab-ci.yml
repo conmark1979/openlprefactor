@@ -35,7 +35,7 @@ test-pypi:
     - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
-   rules:
+  rules:
     - if: $TEST_DEPLOY != "true"
 
 test-debian:
