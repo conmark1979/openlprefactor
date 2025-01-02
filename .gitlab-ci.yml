@@ -97,6 +97,7 @@ test-ubuntu:
       pymediainfo
       PyQt5
       PyQtWebEngine
+      PySide6
       pysword
       pytest
       pytest-qt
@@ -213,8 +214,6 @@ build-windows:
     - !reference [test-windows, script]
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
-    - "# Installing Qt 5 SDK"
-    - choco install qt5-default
     - "# Refreshing the environment"
     - refreshenv
     - "# Downloading PortableApps Installer and Launcher from OpenLP"
@@ -231,7 +230,7 @@ build-windows:
     - Expand-Archive -Path "$env:Temp\$env:PACKAGING_ZIP_FILE_NAME" -DestinationPath .
     - Set-Location $env:PACKAGING_DIRECTORY_NAME
     - "# Creating Windows MSI and Portable"
-    - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --qt5-lrelease C:\Qt\5.15\msvc2019\bin\lrelease.exe --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
+    - python builders/windows-builder.py --release $env:CI_COMMIT_TAG --skip-update --config windows/config-gitlab.ini --branch $env:CI_PROJECT_DIR --portable
   artifacts:
     name: $CI_COMMIT_REF_SLUG
     paths:
@@ -258,6 +257,7 @@ build-macos:
     - "# Building enchant needed for pyenchant with brew"
     - brew install enchant
     - export PYENCHANT_LIBRARY_PATH=/opt/homebrew/lib/libenchant-2.2.dylib
+    - brew install --cask vlc
     - "# Installing PyInstaller"
     - pip install pyinstaller
     - "# Downloading the necessary files for packaging from GitLab"
@@ -266,7 +266,7 @@ build-macos:
     - unzip "$TMPDIR/$PACKAGING_ZIP_FILE_NAME"
     - cd $PACKAGING_DIRECTORY_NAME
     - "# Creating macOS Installer"
-    - python builders/macos-builder.py --release $CI_COMMIT_TAG --qt5-lrelease ~/Qt/5.15/clang_64/bin/lrelease --skip-update --config macos/config-gitlab.ini --branch $CI_PROJECT_DIR
+    - python builders/macos-builder.py --release $CI_COMMIT_TAG --skip-update --config macos/config-gitlab.ini --branch $CI_PROJECT_DIR
   artifacts:
     name: $CI_COMMIT_REF_SLUG
     paths:
