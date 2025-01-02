@@ -328,6 +328,7 @@ def set_case_insensitive_completer(cache, widget):
     completer.setCaseSensitivity(QtCore.Qt.CaseSensitivity.CaseInsensitive)
     widget.setCompleter(completer)
 
+
 def create_halign_selection_widgets(parent):
     """
     Creates a standard label and combo box for asking users to select a horizontal alignment.
@@ -340,6 +341,7 @@ def create_halign_selection_widgets(parent):
     combo_box.addItems([UiStrings().Left, UiStrings().Right, UiStrings().Center, UiStrings().Justify])
     label.setBuddy(combo_box)
     return label, combo_box
+
 
 def create_valign_selection_widgets(parent):
     """

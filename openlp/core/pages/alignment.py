@@ -167,7 +167,7 @@ class AlignmentTransitionsPage(GridLayoutPage):
             self.vertical_combo_box.setCurrentIndex(value)
         else:
             raise TypeError('vertical_align must either be a string or an int')
-    
+
     @property
     def horizontal_align_footer(self):
         return self.footer_horizontal_combo_box.currentIndex()

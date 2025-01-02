@@ -229,7 +229,7 @@ class FontSelectPage(GridLayoutPage):
 
     def _on_font_size_changed(self, size):
         self.font_size_changed.emit(size)
-    
+
     def _on_wrap_changed(self, _):
         self.wrap_changed.emit(self.wrap_check_box.isChecked())
 
@@ -316,11 +316,11 @@ class FontSelectPage(GridLayoutPage):
     @font_size.setter
     def font_size(self, size):
         self.font_size_spinbox.setValue(size)
-    
+
     @property
     def wrap(self):
         return self.wrap_check_box.isChecked()
-    
+
     @wrap.setter
     def wrap(self, wrap):
         self.wrap_check_box.setChecked(wrap)

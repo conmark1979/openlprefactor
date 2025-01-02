@@ -439,7 +439,7 @@ def test_get_wrap_property(settings):
     result = instance.wrap
 
     # THEN: The value should be correct
-    assert result == True
+    assert result is True
 
 
 def test_set_wrap_property(settings):
