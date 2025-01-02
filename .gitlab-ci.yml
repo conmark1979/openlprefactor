@@ -212,6 +212,8 @@ build-windows:
   extends: test-windows
   script:
     - !reference [test-windows, script]
+    - "# Installing VLC"
+    - choco install vlc
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
     - "# Refreshing the environment"
