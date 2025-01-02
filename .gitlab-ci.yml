@@ -101,6 +101,7 @@ test-ubuntu:
       pysword
       pytest
       pytest-qt
+      python-vlc
       QDarkStyle
       qrcode
       QtAwesome
@@ -174,6 +175,8 @@ test-windows:
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
+    - "# Installing VLC"
+    - choco install vlc
     - $pythonVersion = '3.11'
     - "# Installing Python $pythonVersion"
     - $pythonVersion = $pythonVersion.Replace('.', '')
@@ -182,13 +185,6 @@ test-windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
-    - "# Installing Windows Feature 'Server Media Foundation'"
-    - Install-WindowsFeature Server-Media-Foundation
-    - "# Downloading the necessary files for PySide6 from OpenLP"
-    - $zipFileName = 'requiredfiles.zip'
-    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
-    - "# Extracting the ZIP file"
-    - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath "C:\Windows\System32"
     - !reference [.pip_dependencies, script]
     - "# Installing Windows only dependencies from PyPI"
     - >
@@ -212,8 +208,6 @@ build-windows:
   extends: test-windows
   script:
     - !reference [test-windows, script]
-    - "# Installing VLC"
-    - choco install vlc
     - "# Installing WiX Toolset"
     - choco install wixtoolset --ignore-dependencies
     - "# Refreshing the environment"
