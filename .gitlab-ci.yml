@@ -185,8 +185,11 @@ test-windows:
     - Import-Module $env:ChocolateyInstall\helpers\chocolateyProfile.psm1
     - "# Refreshing the environment"
     - refreshenv
-    - "# Installing Windows Feature 'Server Media Foundation'"
-    - Install-WindowsFeature Server-Media-Foundation
+    - "# Downloading the necessary files for Qt5 from OpenLP"
+    - $zipFileName = 'requiredfiles.zip'
+    - Invoke-WebRequest -OutFile "$env:Temp\$zipFileName" -Uri "https://get.openlp.org/win-sdk/$zipFileName"
+    - "# Extracting the ZIP file"
+    - Expand-Archive -Path "$env:Temp\$zipFileName" -DestinationPath "C:\Windows\System32"
     - !reference [.pip_dependencies, script]
     - "# Installing Windows only dependencies from PyPI"
     - >
