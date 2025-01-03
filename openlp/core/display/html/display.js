@@ -181,9 +181,9 @@ function _buildRadialGradient(width, startColor, endColor) {
 /**
  * Build a set of text shadows to form an outline
  * @private
- * @param {Number} size - The desired width of the outline
+ * @param {number} size - The desired width of the outline
  * @param {string} color - The color of the outline
- * @returns {array} A list of shadows to be given to "text-shadow"
+ * @returns {Array} A list of shadows to be given to "text-shadow"
  */
 function _buildTextOutline(size, color) {
   let shadows = [];
@@ -201,9 +201,10 @@ function _buildTextOutline(size, color) {
 /**
  * Build a text shadow
  * @private
- * @param {Number} offset - The offset of the shadow
+ * @param {number} offset - The offset of the shadow
+ * @param {number} size - The desired width of the shadow
  * @param {string} color - The color that the shadow should be
- * @returns {string} The text-shadow rule
+ * @returns {Array} A list of shadows to be given to "text-shadow"
  */
 function _buildTextShadow(offset, size, color) {
   let shadows = [];
@@ -214,8 +215,9 @@ function _buildTextShadow(offset, size, color) {
       shadows.push(color + " " + i + "pt " + j + "pt 0pt");
     }
   }
-  return shadows.join(", ");
+  return shadows;
 }
+
 
 /**
  * Get a style value from an element (computed or manual)
@@ -1293,11 +1295,18 @@ var Display = {
         ),
         ...(
           Display._theme.font_main_shadow ?
-          [_buildTextShadow(Display._theme.font_main_shadow_size, Display._theme.font_main_outline_size, Display._theme.font_main_shadow_color)] :
+          _buildTextShadow(Display._theme.font_main_shadow_size, Display._theme.main_outline_size || 0, Display._theme.font_main_shadow_color) :
           []
         )
       ].join(", ")
     };
+
+    console.log(
+      Display._theme,
+      Display._theme.font_main_shadow ?
+          _buildTextShadow(Display._theme.font_main_shadow_offset, Display._theme.font_main_shadow_size, Display._theme.font_main_shadow_color) :
+          []
+    )
 
     targetElement.style.cssText = "";
     for (var mainKey in mainStyle) {

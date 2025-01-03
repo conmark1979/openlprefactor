@@ -88,7 +88,7 @@ describe("The function", function () {
     ]);
   });
 
-  it("_buildTextShadow should return a string of text-shadow", function () {
+  it("_buildTextShadow should return an array of text-shadow values", function () {
     let shadow = _buildTextShadow(2, 2, "#acf");
     expect(shadow).toEqual([
       "#acf 0pt 0pt 0pt",
@@ -116,7 +116,7 @@ describe("The function", function () {
       "#acf 4pt 2pt 0pt",
       "#acf 4pt 3pt 0pt",
       "#acf 4pt 4pt 0pt"
-    ].join(", "));
+    ]);
   });
 
   it("_getStyle should return the correct style on an element", function () {
