@@ -4,6 +4,7 @@ stages:
   - deploy
 
 variables:
+  PYTHON_VERSION_WINDOWS_AND_MACOS: "3.12"
   IMAGE_BASE: $CI_REGISTRY/openlp/runners
   OPENLP_HOST: "new.openlp.io"
   PACKAGING_REPOSITORY_NAME: "packaging"
@@ -139,6 +140,19 @@ test-macos:
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
     QT_QPA_PLATFORM: "offscreen"
   script:
+    - export HOMEBREW_NO_AUTO_UPDATE=TRUE
+    - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
+    - export HOMEBREW_NO_ENV_HINTS=TRUE
+    - brew install pyenv
+    - pythonVersion=$PYTHON_VERSION_WINDOWS_AND_MACOS
+    - pythonFullVersion="$pythonVersion.7"
+    - pyenv install $pythonFullVersion
+    - echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zprofile
+    - echo 'export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.zprofile
+    - echo 'eval "$(pyenv init --path)"' >> ~/.zprofile
+    - echo 'eval "$(pyenv init -)"' >> ~/.zprofile
+    - . ~/.zprofile
+    - pyenv global $pythonFullVersion
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
     - >
@@ -146,8 +160,6 @@ test-macos:
       pyobjc-core
       pyobjc-framework-Cocoa
       Pyro5
-    - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
-    - export HOMEBREW_NO_ENV_HINTS=TRUE
     - "# Installing PyICU"
     - brew install pkg-config icu4c
     - export PATH="$PATH:/opt/homebrew/opt/icu4c/bin:/opt/homebrew/opt/icu4c/sbin"
@@ -172,7 +184,7 @@ test-windows:
   script:
     - "# Enabling feature that doesn't let Chocolatey ask for confirmation"
     - choco feature enable --name='allowGlobalConfirmation'
-    - $pythonVersion = '3.12'
+    - $pythonVersion = $env:PYTHON_VERSION_WINDOWS_AND_MACOS
     - "# Installing Python $pythonVersion"
     - $pythonVersion = $pythonVersion.Replace('.', '')
     - choco install python$pythonVersion
