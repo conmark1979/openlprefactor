@@ -4,6 +4,7 @@ stages:
   - deploy
 
 variables:
+  PYTHON_VERSION_WINDOWS_AND_MACOS: "3.11"
   IMAGE_BASE: $CI_REGISTRY/openlp/runners
   OPENLP_HOST: "new.openlp.io"
   PACKAGING_REPOSITORY_NAME: "packaging"
@@ -146,7 +147,7 @@ test-macos:
     - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
     - export HOMEBREW_NO_ENV_HINTS=TRUE
     - brew install pyenv
-    - pythonVersion='3.11'
+    - pythonVersion=$PYTHON_VERSION_WINDOWS_AND_MACOS
     - pythonFullVersion="$pythonVersion.10"
     - pyenv install $pythonFullVersion
     - echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zprofile
@@ -190,7 +191,7 @@ test-windows:
     - choco feature enable --name='allowGlobalConfirmation'
     - "# Installing VLC"
     - choco install vlc
-    - $pythonVersion = '3.11'
+    - $pythonVersion = $env:PYTHON_VERSION_WINDOWS_AND_MACOS
     - "# Installing Python $pythonVersion"
     - $pythonVersion = $pythonVersion.Replace('.', '')
     - choco install python$pythonVersion
