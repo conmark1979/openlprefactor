@@ -153,7 +153,6 @@ test-macos:
     - python_version_number=3.12
     - sudo rm -rf /Library/Frameworks/Python.framework/Versions/${python_version_number}/
     - sudo rm -rf "/Applications/Python ${python_version_number}/"
-    - cd /usr/local/bin && ls -l | grep "/Library/Frameworks/Python.framework/Versions/${python_version_number}" | awk '{print $9}' | sudo xargs rm
     - brew install python@3.11
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
