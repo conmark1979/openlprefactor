@@ -150,8 +150,11 @@ test-macos:
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
     QT_QPA_PLATFORM: "offscreen"
   script:
-    - "# Installing Python 3.11"
-    - pip install python==3.11.11
+    - python_version_number=3.12
+    - sudo rm -rf /Library/Frameworks/Python.framework/Versions/${python_version_number}/
+    - sudo rm -rf "/Applications/Python ${python_version_number}/"
+    - cd /usr/local/bin && ls -l | grep "/Library/Frameworks/Python.framework/Versions/${python_version_number}" | awk '{print $9}' | sudo xargs rm
+    - brew install python@3.11
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
     - >
