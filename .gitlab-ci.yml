@@ -150,6 +150,8 @@ test-macos:
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
     QT_QPA_PLATFORM: "offscreen"
   script:
+    - "# Installing Python 3.11"
+    - pip install python==3.11
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
     - >
@@ -276,7 +278,6 @@ build-macos:
     - export PYENCHANT_LIBRARY_PATH=/opt/homebrew/lib/libenchant-2.2.dylib
     - "# Installing PyInstaller"
     - pip install pyinstaller
-    - brew install pyinstaller
     - "# Downloading the necessary files for packaging from GitLab"
     - curl -o "$TMPDIR/$PACKAGING_ZIP_FILE_NAME" "https://gitlab.com/$CI_PROJECT_NAMESPACE/$PACKAGING_REPOSITORY_NAME/-/archive/$PACKAGING_BRANCH_NAME/$PACKAGING_ZIP_FILE_NAME"
     - "# Extracting the ZIP file"
