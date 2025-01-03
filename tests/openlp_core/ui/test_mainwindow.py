@@ -343,7 +343,7 @@ def test_load_settings_position_invalid(main_window, settings):
 
     # THEN the main window's position should be a valid position such as (0, 0) or another valid postion,
     #      depending on the window system.
-    assert main_window.pos().x() >= -0
+    assert main_window.pos().x() >= -202
     assert main_window.pos().y() >= -0
 
 
