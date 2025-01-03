@@ -262,13 +262,14 @@ build-macos:
     - export PYENCHANT_LIBRARY_PATH=/opt/homebrew/lib/libenchant-2.2.dylib
     - "# Installing PyInstaller"
     - pip install pyinstaller
+    - brew install pyinstaller
     - "# Downloading the necessary files for packaging from GitLab"
     - curl -o "$TMPDIR/$PACKAGING_ZIP_FILE_NAME" "https://gitlab.com/$CI_PROJECT_NAMESPACE/$PACKAGING_REPOSITORY_NAME/-/archive/$PACKAGING_BRANCH_NAME/$PACKAGING_ZIP_FILE_NAME"
     - "# Extracting the ZIP file"
     - unzip "$TMPDIR/$PACKAGING_ZIP_FILE_NAME"
     - cd $PACKAGING_DIRECTORY_NAME
     - "# Creating macOS Installer"
-    - python builders/macos-builder.py --release $CI_COMMIT_TAG --use-qt5 --skip-update --config macos/config-gitlab.ini --branch $CI_PROJECT_DIR
+    - python builders/macos-builder.py --release $CI_COMMIT_TAG --use-qt5 --skip-update --config macos/config-gitlab.ini --branch $CI_PROJECT_DIR --verbose
   artifacts:
     name: $CI_COMMIT_REF_SLUG
     paths:
