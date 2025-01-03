@@ -1301,13 +1301,6 @@ var Display = {
       ].join(", ")
     };
 
-    console.log(
-      Display._theme,
-      Display._theme.font_main_shadow ?
-          _buildTextShadow(Display._theme.font_main_shadow_offset, Display._theme.font_main_shadow_size, Display._theme.font_main_shadow_color) :
-          []
-    )
-
     targetElement.style.cssText = "";
     for (var mainKey in mainStyle) {
       if (mainStyle.hasOwnProperty(mainKey)) {
