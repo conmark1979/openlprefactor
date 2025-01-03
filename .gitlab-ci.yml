@@ -266,7 +266,7 @@ build-macos:
     QT_QPA_PLATFORM: "offscreen"
   extends: test-macos
   script:
-    - !reference [test-macos, script]
+    # - !reference [test-macos, script]
     - "# Installing dmgbuild tool"
     - pip install --no-warn-script-location dmgbuild
     - "# Installing macholib"
