@@ -153,7 +153,7 @@ test-macos:
     - python_version_number=3.12
     - sudo rm -rf /Library/Frameworks/Python.framework/Versions/${python_version_number}/
     - sudo rm -rf "/Applications/Python ${python_version_number}/"
-    - rm -rf "~/.asdf/installs/python"
+    - sudo rm -rf "/Users/gitlab/.asdf/installs/python"
     - export HOMEBREW_NO_AUTO_UPDATE=TRUE
     - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
     - export HOMEBREW_NO_ENV_HINTS=TRUE
