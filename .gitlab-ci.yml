@@ -157,7 +157,7 @@ test-macos:
     - export HOMEBREW_NO_AUTO_UPDATE=TRUE
     - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
     - export HOMEBREW_NO_ENV_HINTS=TRUE
-    - brew install python@3.11
+    - brew reinstall python@3.11
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
     - >
