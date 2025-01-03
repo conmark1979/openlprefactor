@@ -150,12 +150,13 @@ test-macos:
     # Set environment variable QT_QPA_PLATFORM to offscreen to avoid UI troubles
     QT_QPA_PLATFORM: "offscreen"
   script:
-    - export HOMEBREW_NO_AUTO_UPDATE=TRUE
-    - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
-    - export HOMEBREW_NO_ENV_HINTS=TRUE
     - python_version_number=3.12
     - sudo rm -rf /Library/Frameworks/Python.framework/Versions/${python_version_number}/
     - sudo rm -rf "/Applications/Python ${python_version_number}/"
+    - rm -rf "~/.asdf/installs/python"
+    - export HOMEBREW_NO_AUTO_UPDATE=TRUE
+    - export HOMEBREW_NO_INSTALL_CLEANUP=TRUE
+    - export HOMEBREW_NO_ENV_HINTS=TRUE
     - brew install python@3.11
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
