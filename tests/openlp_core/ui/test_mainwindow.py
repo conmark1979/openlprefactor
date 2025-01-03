@@ -341,11 +341,10 @@ def test_load_settings_position_invalid(main_window, settings):
     # WHEN the settings are loaded
     main_window.load_settings()
 
-    # THEN the main window's position should be a valid position such as (0, 0)
-    # or, in case of our CI/CD, a negative number for the x and a positive number
-    # for the y position.
-    assert main_window.pos().x() <= 0
-    assert main_window.pos().y() >= 0
+    # THEN the main window's position should be a valid position such as (0, 0) or another valid postion,
+    #      depending on the window system.
+    assert main_window.pos().x() >= -0
+    assert main_window.pos().y() >= -0
 
 
 def test_mainwindow_configuration(main_window):
