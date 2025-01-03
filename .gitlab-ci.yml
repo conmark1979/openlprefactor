@@ -151,7 +151,7 @@ test-macos:
     QT_QPA_PLATFORM: "offscreen"
   script:
     - "# Installing Python 3.11"
-    - pip install python==3.11
+    - pip install python==3.11.11
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
     - >
