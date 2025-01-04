@@ -356,7 +356,7 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
             will_autoplay_audio = service_item.will_auto_start and service_item.requires_audio()
             will_autoplay_video = self.settings.value('media/media auto start') == QtCore.Qt.CheckState.Checked and (
                 service_item.requires_video() or
-                service_item.is_media()
+                (service_item.is_media() and service_item.will_auto_start)
             )
         else:
             will_autoplay_audio = False
