@@ -81,7 +81,13 @@ class SelectPlanForm(QtWidgets.QDialog, Ui_SelectPlanDialog):
         self.service_type_combo_box.clear()
         for service_type in service_types_list:
             self.service_type_combo_box.addItem(service_type['attributes']['name'], service_type['id'])
-        self.service_type_combo_box.setCurrentIndex(0)
+
+        selected_index = self.service_type_combo_box.findData(
+            Registry().get('settings').value("planningcenter/default service type id")
+        )
+        self.service_type_combo_box.setCurrentIndex(
+            selected_index if selected_index >= 0 else 0
+        )
         self.on_plan_selection_combobox_changed()
         # Set the 2 lists of themes
         theme_manager = Registry().get('theme_manager')
