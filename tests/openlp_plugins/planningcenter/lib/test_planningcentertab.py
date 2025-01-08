@@ -137,7 +137,11 @@ def test_load_service_type_combobox_items(mocked_get_service_type_list: MagicMoc
 
 @patch('openlp.plugins.planningcenter.lib.planningcentertab.PlanningCenterAPI.get_service_type_list')
 @patch('openlp.plugins.planningcenter.lib.planningcentertab.QtWidgets.QMessageBox.warning')
-def test_load_service_type_combobox_items_bad_auth(mocked_warning: MagicMock, mocked_get_service_type_list: MagicMock, tab: PlanningCenterTab):
+def test_load_service_type_combobox_items_bad_auth(
+    mocked_warning: MagicMock,
+    mocked_get_service_type_list: MagicMock,
+    tab: PlanningCenterTab
+):
     """
     Test that clicking default service type combo box with bad credentials causes warning
     """

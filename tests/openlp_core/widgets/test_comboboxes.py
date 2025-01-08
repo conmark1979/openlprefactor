@@ -21,8 +21,7 @@
 """
 This module contains tests for the openlp.core.widgets.buttons module
 """
-import pytest
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock
 
 from openlp.core.widgets.comboboxes import LazyComboBox
 
@@ -42,4 +41,3 @@ def test_lazy_loading(mock_settings: MagicMock):
 
     # THEN: loader should be called only three times, since loader returned True
     assert loader_mock.call_count == 3
-

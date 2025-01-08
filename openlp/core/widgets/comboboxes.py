@@ -52,4 +52,3 @@ class LazyComboBox(QtWidgets.QComboBox):
             self.loaded = self.loader()
 
         super().showPopup()
-
