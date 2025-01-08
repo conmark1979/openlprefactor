@@ -82,7 +82,7 @@ def test_initial_defaults(mocked_date: MagicMock, mocked_exec: MagicMock, form: 
     assert form.service_type_combo_box.currentText() == 'gbf', 'The service_type_combo_box defaults to "gbf"'
     # the selected plan is today (the mocked date is a Sunday). Set to lowercase beacuse in some locales
     # months is not capitalized.
-    assert form.plan_selection_combo_box.currentText() == 'September 29, 2019', \
+    assert form.plan_selection_combo_box.currentText() == 'September 29, 2019 - Morning Worship', \
         'Incorrect default date selected for Plan Date'
     # count the number of themes listed and make sure it matches expected value
     assert form.song_theme_selection_combo_box.count() == 0, 'Count of song themes is incorrect'
