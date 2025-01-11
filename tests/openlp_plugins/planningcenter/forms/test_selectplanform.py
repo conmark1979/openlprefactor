@@ -141,6 +141,42 @@ def test_default_plan_date_is_next_sunday(mocked_date: MagicMock, mocked_exec: M
 
 
 @patch('PySide6.QtWidgets.QDialog.exec')
+@patch('openlp.plugins.planningcenter.forms.selectplanform.PlanningCenterAPI.get_plan_list')
+def test_plan_selection_combobox_item_texts(mocked_get_plan_list: MagicMock, mocked_exec: MagicMock, form: SelectPlanForm):
+    """
+    Test that plan titles in the plan selection combobox are set correctly
+    """
+
+    # GIVEN: a SelectPlanForm and a PlanningCenterAPI that returns mocked plans
+    mocked_get_plan_list.return_value = [
+        # plan with no title
+        {'id': '1', 'attributes': {'dates': 'January 1, 2019',
+                                   'sort_date': '2019-01-01T10:30:00Z', 'title': None,
+                                   'series_title': None}},
+        # plan with 'title'
+        {'id': '2', 'attributes': {'dates': 'January 2, 2019',
+                                   'sort_date': '2019-01-02T10:30:00Z', 'title': 'Test',
+                                   'series_title': None}},
+        # plan with 'title' and 'series_title'
+        {'id': '3', 'attributes': {'dates': 'January 3, 2019',
+                                   'sort_date': '2019-01-03T10:30:00Z', 'title': 'Test',
+                                   'series_title': 'Series'}},
+        # plan with 'series title'
+        {'id': '4', 'attributes': {'dates': 'January 4, 2019',
+                                   'sort_date': '2019-01-04T10:30:00Z', 'title': None,
+                                   'series_title': 'Series'}},
+    ]
+    # WHEN: the form is executed, causing plans to be loaded
+    form.exec()
+    # THEN: the plan titles in the plan select combobox should be assigned correctly
+    assert form.plan_selection_combo_box.count() == 5
+    assert form.plan_selection_combo_box.itemText(1) == 'January 1, 2019'
+    assert form.plan_selection_combo_box.itemText(2) == 'January 2, 2019 - Test'
+    assert form.plan_selection_combo_box.itemText(3) == 'January 3, 2019 - Test'
+    assert form.plan_selection_combo_box.itemText(4) == 'January 4, 2019 - Series'
+
+
+@patch('PySide6.QtWidgets.QDialog.exec')
 def test_service_type_changed_called_when_service_type_combo_changed(mocked_exec: MagicMock, form: SelectPlanForm):
     """
     Test that the "on_service_type_combobox_changed" function is executed when the
