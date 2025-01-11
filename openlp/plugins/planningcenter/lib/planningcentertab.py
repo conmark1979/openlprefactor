@@ -89,7 +89,7 @@ class PlanningCenterTab(SettingsTab):
         self.test_credentials_button.clicked.connect(self.on_test_credentials_button_clicked)
 
     def retranslate_ui(self):
-        # === AUTHS GROUP ===
+        # === AUTH GROUP ===
         self.auth_group_box.setTitle(translate('PlanningCenterPlugin.PlanningCenterTab', 'Authentication Settings'))
         self.application_id_label.setText(translate('PlanningCenterPlugin.PlanningCenterTab', 'Application ID:'))
         self.secret_label.setText(translate('PlanningCenterPlugin.PlanningCenterTab', 'Secret:'))
@@ -116,9 +116,9 @@ boxes below. Personal Access Tokens are created by doing the following:
                                                        'Test Credentials'))
 
         # === DEFAULTS GROUP ===
-        self.defaults_group_box.setTitle(translate("PlanningCenterPlugin.PlanningCenterTab", "Defaults"))
+        self.defaults_group_box.setTitle(translate('PlanningCenterPlugin.PlanningCenterTab', 'Defaults'))
         self.def_service_type_label.setText(
-            translate("PlanningCenterPlugin.PlanningCenterTab", "Default service type:")
+            translate('PlanningCenterPlugin.PlanningCenterTab', 'Default service type:')
         )
 
     def resizeEvent(self, event=None):
@@ -140,14 +140,14 @@ boxes below. Personal Access Tokens are created by doing the following:
             # add the current setting as an item, since the service types have not
             # been loaded yet
             self.def_service_type_combobox.addItem(
-                self.settings.value("planningcenter/default service type name"),
-                self.settings.value("planningcenter/default service type id"),
+                self.settings.value('planningcenter/default_service_type_name'),
+                self.settings.value('planningcenter/default_service_type_id'),
             )
         else:
             # the service types have been loaded, so set the correct index
             self.def_service_type_combobox.setCurrentIndex(
                 self.def_service_type_combobox.findData(
-                    self.settings.value("planningcenter/default service type id")
+                    self.settings.value('planningcenter/default_service_type_id')
                 )
             )
 
@@ -158,13 +158,13 @@ boxes below. Personal Access Tokens are created by doing the following:
         self.settings.setValue('planningcenter/application_id', self.application_id_line_edit.text())
         self.settings.setValue('planningcenter/secret', self.secret_line_edit.text())
         self.settings.setValue(
-            'planningcenter/default service type id',
+            'planningcenter/default_service_type_id',
             self.def_service_type_combobox.itemData(
                 self.def_service_type_combobox.currentIndex()
             ),
         )
         self.settings.setValue(
-            'planningcenter/default service type name',
+            'planningcenter/default_service_type_name',
             self.def_service_type_combobox.itemText(
                 self.def_service_type_combobox.currentIndex()
             ),
@@ -177,19 +177,19 @@ boxes below. Personal Access Tokens are created by doing the following:
         application_id = self.application_id_line_edit.text()
         secret = self.secret_line_edit.text()
         if len(application_id) == 0 or len(secret) == 0:
-            QtWidgets.QMessageBox.warning(self, "Authentication Failed",
-                                          "Please enter values for both Application ID and Secret",
+            QtWidgets.QMessageBox.warning(self, 'Authentication Failed',
+                                          'Please enter values for both Application ID and Secret',
                                           QtWidgets.QMessageBox.StandardButton.Ok)
             return
         test_auth = PlanningCenterAPI(application_id, secret)
         organization = test_auth.check_credentials()
         if len(organization):
             QtWidgets.QMessageBox.information(self, 'Planning Center Online Authentication Test',
-                                              "Authentication successful for organization: {0}".format(organization),
+                                              'Authentication successful for organization: {0}'.format(organization),
                                               QtWidgets.QMessageBox.StandardButton.Ok)
         else:
-            QtWidgets.QMessageBox.warning(self, "Authentication Failed",
-                                          "Authentiation Failed",
+            QtWidgets.QMessageBox.warning(self, 'Authentication Failed',
+                                          'Authentiation Failed',
                                           QtWidgets.QMessageBox.StandardButton.Ok)
 
     def on_load_def_service_type_combobox_items(self) -> bool:
@@ -205,27 +205,20 @@ boxes below. Personal Access Tokens are created by doing the following:
             plcapi = PlanningCenterAPI(application_id, secret)
             service_types = plcapi.get_service_type_list()
         except Exception as e:
-            QtWidgets.QMessageBox.warning(
-                self,
-                "Unable to request service types",
-                str(e),
-                QtWidgets.QMessageBox.Ok,
-            )
+            QtWidgets.QMessageBox.warning(self, 'Unable to request service types',
+                                          str(e), QtWidgets.QMessageBox.Ok,)
             return False
 
         selected_index = 0
-
         self.def_service_type_combobox.clear()
-        self.def_service_type_combobox.addItem("-- none --", "")
+        self.def_service_type_combobox.addItem('-- none --', '')
         for i, service_type in enumerate(service_types):
-            id = service_type["id"]
-            name = service_type["attributes"]["name"]
-
+            id = service_type['id']
+            name = service_type['attributes']['name']
             if selected_id == id:
                 selected_index = i + 1
 
             self.def_service_type_combobox.addItem(name, id)
 
         self.def_service_type_combobox.setCurrentIndex(selected_index)
-
         return True

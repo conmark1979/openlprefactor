@@ -165,8 +165,8 @@ def test_load_when_service_type_combobox_loaded(settings: Settings, tab: Plannin
     """
 
     # GIVEN: a configured default service type and an empty combo box
-    settings.setValue('planningcenter/default service type id', '123')
-    settings.setValue('planningcenter/default service type name', 'Test Service Type')
+    settings.setValue('planningcenter/default_service_type_id', '123')
+    settings.setValue('planningcenter/default_service_type_name', 'Test Service Type')
 
     tab.def_service_type_combobox.clear()
 
@@ -192,8 +192,8 @@ def test_load_when_service_type_combobox_not_loaded(settings: Settings, tab: Pla
     tab.def_service_type_combobox.addItem('ServiceType2', '2')
     tab.def_service_type_combobox.addItem('ServiceType3', '3')
 
-    settings.setValue('planningcenter/default service type id', '2')
-    settings.setValue('planningcenter/default service type name', 'ServiceType2')
+    settings.setValue('planningcenter/default_service_type_id', '2')
+    settings.setValue('planningcenter/default_service_type_name', 'ServiceType2')
 
     # WHEN: the settings tab is loaded
     tab.load()
@@ -223,5 +223,5 @@ def test_save(settings: Settings, tab: PlanningCenterTab):
     # THEN: The settings version of application_id and secret should reflect the new values
     assert settings.value('planningcenter/application_id') == 'planningcenter'
     assert settings.value('planningcenter/secret') == 'woohoo'
-    assert settings.value('planningcenter/default service type name') == 'Service Type'
-    assert settings.value('planningcenter/default service type id') == '1234'
+    assert settings.value('planningcenter/default_service_type_name') == 'Service Type'
+    assert settings.value('planningcenter/default_service_type_id') == '1234'
