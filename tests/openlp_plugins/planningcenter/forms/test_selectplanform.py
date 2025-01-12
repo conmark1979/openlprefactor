@@ -142,7 +142,8 @@ def test_default_plan_date_is_next_sunday(mocked_date: MagicMock, mocked_exec: M
 
 @patch('PySide6.QtWidgets.QDialog.exec')
 @patch('openlp.plugins.planningcenter.forms.selectplanform.PlanningCenterAPI.get_plan_list')
-def test_plan_selection_combobox_item_texts(mocked_get_plan_list: MagicMock, mocked_exec: MagicMock, form: SelectPlanForm):
+def test_plan_selection_combobox_item_texts(mocked_get_plan_list: MagicMock, mocked_exec: MagicMock,
+                                            form: SelectPlanForm):
     """
     Test that plan titles in the plan selection combobox are set correctly
     """
