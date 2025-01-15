@@ -128,8 +128,8 @@ class SelectPlanForm(QtWidgets.QDialog, Ui_SelectPlanDialog):
                     or ''
                 )
                 item_name = plan['attributes']['dates']
-                if plan_title != '':
-                    item_name += ' - ' + plan_title
+                if plan_title:
+                    item_name = f'{item_name} - {plan_title}'
                 self.plan_selection_combo_box.addItem(item_name, plan['id'])
 
                 # sort_date=str: 2018-12-21T19:00:00Z
