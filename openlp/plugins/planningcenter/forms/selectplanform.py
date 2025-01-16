@@ -51,8 +51,8 @@ class SelectPlanForm(QtWidgets.QDialog, Ui_SelectPlanDialog):
                                    QtCore.Qt.WindowType.WindowTitleHint)
         self.plugin = plugin
         # create an Planning Center API Object
-        application_id = Registry().get('settings').value("planningcenter/application_id")
-        secret = Registry().get('settings').value("planningcenter/secret")
+        application_id = Registry().get('settings').value('planningcenter/application_id')
+        secret = Registry().get('settings').value('planningcenter/secret')
         self.planning_center_api = PlanningCenterAPI(application_id, secret)
         self.setup_ui(self)
         self.service_type_combo_box.currentIndexChanged.connect(self.on_service_type_combobox_changed)
@@ -81,7 +81,13 @@ class SelectPlanForm(QtWidgets.QDialog, Ui_SelectPlanDialog):
         self.service_type_combo_box.clear()
         for service_type in service_types_list:
             self.service_type_combo_box.addItem(service_type['attributes']['name'], service_type['id'])
-        self.service_type_combo_box.setCurrentIndex(0)
+
+        selected_index = self.service_type_combo_box.findData(
+            Registry().get('settings').value('planningcenter/default_service_type_id')
+        )
+        self.service_type_combo_box.setCurrentIndex(
+            selected_index if selected_index >= 0 else 0
+        )
         self.on_plan_selection_combobox_changed()
         # Set the 2 lists of themes
         theme_manager = Registry().get('theme_manager')
@@ -122,7 +128,16 @@ class SelectPlanForm(QtWidgets.QDialog, Ui_SelectPlanDialog):
             # Get Today's date and see if it is listed... if it is, then select it in the combobox
             today = date.today()
             for plan in plan_list:
-                self.plan_selection_combo_box.addItem(plan['attributes']['dates'], plan['id'])
+                plan_title = (
+                    plan['attributes']['title']
+                    or plan['attributes']['series_title']
+                    or ''
+                )
+                item_name = plan['attributes']['dates']
+                if plan_title:
+                    item_name = f'{item_name} - {plan_title}'
+                self.plan_selection_combo_box.addItem(item_name, plan['id'])
+
                 # sort_date=str: 2018-12-21T19:00:00Z
                 plan_datetime = datetime.strptime(plan['attributes']['sort_date'].rstrip("Z"), '%Y-%m-%dT%H:%M:%S')
                 plan_date = date(plan_datetime.year, plan_datetime.month, plan_datetime.day)
