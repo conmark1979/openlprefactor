@@ -86,6 +86,7 @@ test-arch:
       psycopg2-binary
       pyenchant
       pymediainfo
+      pymupdf
       PyQt5
       PyQtWebEngine
       PySide6
