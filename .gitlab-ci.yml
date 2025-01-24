@@ -236,6 +236,7 @@ build-source:
           git fetch --tags
           # This will be moved to the pypi image, for now to test this, it's here.
           pip install setuptools
+          rm openlp/.version
           python setup.py sdist
           rm -f dist/*
           VERSION=`cat openlp/.version`
