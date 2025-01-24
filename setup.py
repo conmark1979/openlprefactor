@@ -36,7 +36,8 @@ try:
     version_string = '.dev'.join(version_string.rsplit('-', 1))
     ver_file = open(VERSION_FILE, 'w')
     ver_file.write(version_string)
-except Exception:
+except Exception as e:
+    print(e)
     ver_file = open(VERSION_FILE, 'r')
     version_string = ver_file.read().strip()
 finally:
