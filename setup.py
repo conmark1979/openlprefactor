@@ -39,11 +39,11 @@ try:
 except CalledProcessError as e:
     print(e.cmd)
     print(e.output)
-except Exception:
     ver_file = open(VERSION_FILE, 'r')
     version_string = ver_file.read().strip()
 finally:
-    ver_file.close()
+    if ver_file:
+        ver_file.close()
 
 
 setup(
