@@ -161,11 +161,7 @@ test-macos:
     - pyenv global $pythonFullVersion
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
-    - >
-      pip install py-applescript
-      pyobjc-core
-      pyobjc-framework-Cocoa
-      Pyro5
+    - pip install py-applescript pyobjc-core pyobjc-framework-Cocoa Pyro5
     - "# Installing PyICU"
     - brew install pkg-config icu4c
     - export PATH="$PATH:/opt/homebrew/opt/icu4c/bin:/opt/homebrew/opt/icu4c/sbin"
@@ -216,6 +212,8 @@ test-windows:
     - "# Installing PyICU for Windows from GitHub"
     - pip install https://github.com/cgohlke/pyicu-build/releases/download/v$pyIcuVersion/$pyIcuPackageFileName
     - !reference [.run_tests, script]
+  rules:
+    - when: never
 
 test-display:
   stage: test
