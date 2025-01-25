@@ -233,6 +233,7 @@ build-source:
       else
           git fetch --tags
           git describe --tags
+          git tag
           # This will be moved to the pypi image, for now to test this, it's here.
           pip install setuptools
           rm openlp/.version
