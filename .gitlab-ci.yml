@@ -232,6 +232,7 @@ build-source:
           git archive -o "dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .;
       else
           git fetch --tags
+          which git
           # This will be moved to the pypi image, for now to test this, it's here.
           pip install setuptools
           rm openlp/.version
