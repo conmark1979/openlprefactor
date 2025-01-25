@@ -31,7 +31,8 @@ VERSION_FILE = 'openlp/.version'
 ver_file = None
 try:
     # Get the revision of this tree.
-    git_version = run(['/usr/bin/git', 'describe', '--tags'], capture_output=True, check=True, universal_newlines=True).stdout
+    git_version = run(['/usr/bin/git', 'describe', '--tags'], capture_output=True, check=True,
+                      universal_newlines=True).stdout
     version_string = '+'.join(git_version.strip().rsplit('-g', 1))
     version_string = '.dev'.join(version_string.rsplit('-', 1))
     ver_file = open(VERSION_FILE, 'w')
