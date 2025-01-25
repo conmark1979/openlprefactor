@@ -231,10 +231,9 @@ build-source:
       if [[ "$CI_COMMIT_TAG" != "" ]]; then
           git archive -o "dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .;
       else
+          git remote add upstream https://gitlab.com/openlp/openlp.git
           echo "git fetch --tags"
-          git fetch --tags
-          echo "git tag"
-          git tag
+          git fetch upstream --tags
           echo "git describe --tags"
           git describe --tags
           # This will be moved to the pypi image, for now to test this, it's here.
