@@ -37,8 +37,9 @@ try:
     ver_file = open(VERSION_FILE, 'w')
     ver_file.write(version_string)
 except CalledProcessError as e:
-    print(e.cmd)
-    print(e.output)
+    print(f'Command: {e.cmd}')
+    print(f'Output:\n{e.output}')
+    raise
     ver_file = open(VERSION_FILE, 'r')
     version_string = ver_file.read().strip()
 finally:
