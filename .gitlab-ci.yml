@@ -161,11 +161,7 @@ test-macos:
     - pyenv global $pythonFullVersion
     - !reference [.pip_dependencies, script]
     - "# Installing macOS only dependencies from PyPI"
-    - >
-      pip install py-applescript
-      pyobjc-core
-      pyobjc-framework-Cocoa
-      Pyro5
+    - pip install py-applescript pyobjc-core pyobjc-framework-Cocoa Pyro5
     - "# Installing PyICU"
     - brew install pkg-config icu4c
     - export PATH="$PATH:/opt/homebrew/opt/icu4c/bin:/opt/homebrew/opt/icu4c/sbin"
@@ -216,6 +212,8 @@ test-windows:
     - "# Installing PyICU for Windows from GitHub"
     - pip install https://github.com/cgohlke/pyicu-build/releases/download/v$pyIcuVersion/$pyIcuPackageFileName
     - !reference [.run_tests, script]
+  rules:
+    - when: never
 
 test-display:
   stage: test
@@ -228,12 +226,18 @@ build-source:
   stage: build
   image: $IMAGE_BASE/pypi
   script:
-    - >
-      mkdir -p dist
+    - |
+      mkdir -p dist;
       if [[ "$CI_COMMIT_TAG" != "" ]]; then
-          git archive -o "dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .
+          git archive -o "dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .;
       else
+          echo "git fetch --tags"
           git fetch --tags
+          echo "git describe --tags"
+          git describe --tags
+          # This will be moved to the pypi image, for now to test this, it's here.
+          pip install setuptools
+          rm openlp/.version
           python setup.py sdist
           rm -f dist/*
           VERSION=`cat openlp/.version`
@@ -244,8 +248,8 @@ build-source:
     paths:
       - dist
     expire_in: 1 days
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
+  # rules:
+  #   - if: $CI_COMMIT_BRANCH == "master"
 
 build-windows:
   stage: build

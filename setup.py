@@ -20,7 +20,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
 
-from subprocess import run
+from subprocess import CalledProcessError, run
 
 from setuptools import setup, find_packages
 
@@ -31,16 +31,20 @@ VERSION_FILE = 'openlp/.version'
 ver_file = None
 try:
     # Get the revision of this tree.
-    git_version = run(['git', 'describe', '--tags'], capture_output=True, check=True, universal_newlines=True).stdout
+    git_version = run(['/usr/bin/git', 'describe', '--tags'], capture_output=True, check=True,
+                      universal_newlines=True).stdout
     version_string = '+'.join(git_version.strip().rsplit('-g', 1))
     version_string = '.dev'.join(version_string.rsplit('-', 1))
     ver_file = open(VERSION_FILE, 'w')
     ver_file.write(version_string)
-except Exception:
+except CalledProcessError as e:
+    print(f'Command: {e.cmd}')
+    print(f'Output:\n{e.output}')
     ver_file = open(VERSION_FILE, 'r')
     version_string = ver_file.read().strip()
 finally:
-    ver_file.close()
+    if ver_file:
+        ver_file.close()
 
 
 setup(
