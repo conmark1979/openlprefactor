@@ -231,6 +231,7 @@ class ServiceItem(RegistryProperties):
                     'title': raw_slide['title'],
                     'text': render_tags(page),
                     'chords': remove_tags(page),
+                    'chords_old': render_tags(page, can_render_chords=True),
                     'verse': index,
                     'footer': footer_html
                 }
