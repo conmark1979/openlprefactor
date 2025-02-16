@@ -179,8 +179,8 @@ test-macos:
     - "# Installing libmediainfo"
     - brew install libmediainfo
     - !reference [.run_tests, script]
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
+  #rules:
+  #  - if: $CI_COMMIT_BRANCH == "master"
 
 test-windows:
   stage: test
