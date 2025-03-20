@@ -46,7 +46,8 @@ def test_plugin_about():
 @patch('openlp.core.common.applocation.create_paths')
 @patch('openlp.plugins.presentations.lib.presentationcontroller.create_paths')
 @patch('openlp.plugins.presentations.lib.presentationcontroller.PresentationController.is_available')
-def test_create_settings_tab(mocked_pres_ctrl_is_available, mocked_create_paths1, mocked_create_paths2, qapp, state, registry, settings):
+def test_create_settings_tab(mocked_pres_ctrl_is_available, mocked_create_paths1, mocked_create_paths2, qapp, state,
+                             registry, settings):
     """Test creating the settings tab"""
     # GIVEN: A Presentations plugin and mocked PresentationController.is_available
     presentations_plugin = PresentationPlugin()
