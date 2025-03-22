@@ -409,16 +409,16 @@ class PresentationList(metaclass=Singleton):
     """
     This is a singleton class that maintains a list of instances for presentations
     that have been started.
-    
+
     The document load_presentation() method is called multiple times — for example, when
     presentation files are loaded into the library — but a document is included in this
     PresentationList only when it is actually displayed.
-    
+
     When a presentation starts, it is triggered by a Registry 'presentation_start' event,
     which includes the service item. Instead of using the service item's unique identifier
     directly, a new unique identifier (`unique_presentation_id`) is created by appending
     "_is_live_True" or "_is_live_False" based on whether the presentation is live or in preview.
-    
+
     This prevents conflicts where a preview presentation's closure could mistakenly close
     the live presentation, addressing a prior issue where both shared the same identifier.
     The 'presentation_stop' event also uses this unique identifier to correctly stop
