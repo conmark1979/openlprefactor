@@ -130,3 +130,21 @@ def test_add_handler_failure():
 
     # THEN: ui_slidenumber should be 0
     assert controller.doc.ui_slidenumber == 0, 'doc.ui_slidenumber should be 0'
+
+
+def test_add_handler_slidenumber_processing():
+    """
+    Test that add_handler does set doc.slidenumber to 2 in case slide_no is 1
+    """
+    # GIVEN: A Controller, a mocked doc-controller
+    controller = Controller(True)
+    mocked_doc_controller = MagicMock()
+    mocked_doc = MagicMock()
+    mocked_doc.load_presentation.return_value = True
+    mocked_doc_controller.add_document.return_value = mocked_doc
+
+    # WHEN: calling add_handler with slide_no = 1
+    controller.add_handler(mocked_doc_controller, MagicMock(), None, 1, "uuid")
+
+    # THEN: ui_slidenumber should be 2
+    assert controller.doc.ui_slidenumber == 2, 'doc.ui_slidenumber should be 2'
