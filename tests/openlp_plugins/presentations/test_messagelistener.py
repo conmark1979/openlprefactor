@@ -132,19 +132,27 @@ def test_add_handler_failure():
     assert controller.doc.ui_slidenumber == 0, 'doc.ui_slidenumber should be 0'
 
 
-def test_add_handler_slidenumber_processing():
+@patch('openlp.plugins.presentations.lib.messagelistener.PresentationList')
+@patch('openlp.plugins.presentations.lib.messagelistener.Registry')
+@patch.object(Controller, 'slide')
+def test_add_handler_slidenumber_one(mocked_slide, mocked_registry, mocked_presentation_list):
     """
-    Test that add_handler does set doc.slidenumber to 2 in case slide_no is 1
+    Test that add_handler executes slide() when slide_no = 1.
     """
-    # GIVEN: A Controller, a mocked doc-controller
+    # GIVEN: A Controller, a mocked document controller, and dependencies
+    mocked_presentation_list_instance = mocked_presentation_list.return_value
+    mocked_presentation_list_instance.add.return_value = None
+    mocked_registry_instance = mocked_registry.return_value
+    mocked_registry_instance.add.execute = None
     controller = Controller(True)
     mocked_doc_controller = MagicMock()
     mocked_doc = MagicMock()
     mocked_doc.load_presentation.return_value = True
     mocked_doc_controller.add_document.return_value = mocked_doc
+    mocked_doc_controller.slide.return_value = None
 
-    # WHEN: calling add_handler with slide_no = 1
+    # WHEN: Calling add_handler with slide_no = 1
     controller.add_handler(mocked_doc_controller, MagicMock(), None, 1, "uuid")
 
-    # THEN: ui_slidenumber should be 2
-    assert controller.doc.ui_slidenumber == 2, 'doc.ui_slidenumber should be 2'
+    # THEN: slide() should have been called
+    mocked_slide.assert_called_once_with(1)
