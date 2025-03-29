@@ -134,25 +134,99 @@ def test_add_handler_failure():
 
 @patch('openlp.plugins.presentations.lib.messagelistener.PresentationList')
 @patch('openlp.plugins.presentations.lib.messagelistener.Registry')
-@patch.object(Controller, 'slide')
-def test_add_handler_slidenumber_one(mocked_slide, mocked_registry, mocked_presentation_list):
+@patch('openlp.plugins.presentations.lib.messagelistener.HideMode')
+@patch.object(Controller, 'stop')
+def test_add_handler_hide_mode_screen_and_slidenumber_zero(
+        mocked_stop, mocked_hide_mode, mocked_registry, mocked_presentation_list):
     """
-    Test that add_handler executes slide() when slide_no = 1.
+    Test that add_handler calls stop() and Registry().execute() when hide_mode is HideMode.Screen.
+    Also, verify that ui_slidenumber is set to 1 when slide_no = 0.
     """
     # GIVEN: A Controller, a mocked document controller, and dependencies
-    mocked_presentation_list_instance = mocked_presentation_list.return_value
-    mocked_presentation_list_instance.add.return_value = None
-    mocked_registry_instance = mocked_registry.return_value
-    mocked_registry_instance.add.execute = None
+    mocked_hide_mode.Screen = "mocked_screen_mode"
     controller = Controller(True)
     mocked_doc_controller = MagicMock()
     mocked_doc = MagicMock()
     mocked_doc.load_presentation.return_value = True
     mocked_doc_controller.add_document.return_value = mocked_doc
-    mocked_doc_controller.slide.return_value = None
+    mocked_registry_instance = mocked_registry.return_value
+
+    # WHEN: Calling add_handler with hide_mode = HideMode.Screen and slide_no = 0
+    controller.add_handler(mocked_doc_controller, MagicMock(), mocked_hide_mode.Screen, 0, "uuid")
+
+    # THEN: stop() and Registry.execute() should have been called, and ui_slidenumber should be set to 1
+    mocked_registry_instance.execute.assert_called_with('live_display_hide', mocked_hide_mode.Screen)
+    mocked_stop.assert_called_once()
+    assert controller.doc.ui_slidenumber == 1, 'doc.ui_slidenumber should be 1'
+
+
+@patch('openlp.plugins.presentations.lib.messagelistener.PresentationList')
+@patch('openlp.plugins.presentations.lib.messagelistener.HideMode')
+@patch.object(Controller, 'blank')
+def test_add_handler_hide_mode_theme(mocked_blank, mocked_hide_mode, mocked_presentation_list):
+    """
+    Test that add_handler calls blank() when hide_mode is HideMode.Theme.
+    """
+    # GIVEN: A Controller and a mocked document controller
+    mocked_hide_mode.Theme = "mocked_theme_mode"
+    controller = Controller(True)
+    mocked_doc_controller = MagicMock()
+    mocked_doc = MagicMock()
+    mocked_doc.load_presentation.return_value = True
+    mocked_doc_controller.add_document.return_value = mocked_doc
+
+    # WHEN: Calling add_handler with hide_mode = HideMode.Theme
+    controller.add_handler(mocked_doc_controller, MagicMock(), mocked_hide_mode.Theme, 1, "uuid")
+
+    # THEN: blank() should have been called with HideMode.Theme
+    mocked_blank.assert_called_once_with(mocked_hide_mode.Theme)
+
+
+@patch('openlp.plugins.presentations.lib.messagelistener.PresentationList')
+@patch('openlp.plugins.presentations.lib.messagelistener.HideMode')
+@patch.object(Controller, 'blank')
+def test_add_handler_hide_mode_blank(mocked_blank, mocked_hide_mode, mocked_presentation_list):
+    """
+    Test that add_handler calls blank() when hide_mode is HideMode.Blank.
+    """
+    # GIVEN: A Controller and a mocked document controller
+    mocked_hide_mode.Blank = "mocked_blank_mode"
+    controller = Controller(True)
+    mocked_doc_controller = MagicMock()
+    mocked_doc = MagicMock()
+    mocked_doc.load_presentation.return_value = True
+    mocked_doc_controller.add_document.return_value = mocked_doc
+
+    # WHEN: Calling add_handler with hide_mode = HideMode.Blank
+    controller.add_handler(mocked_doc_controller, MagicMock(), mocked_hide_mode.Blank, 1, "uuid")
+
+    # THEN: blank() should have been called with HideMode.Blank
+    mocked_blank.assert_called_once_with(mocked_hide_mode.Blank)
+
+
+@patch('openlp.plugins.presentations.lib.messagelistener.PresentationList')
+@patch('openlp.plugins.presentations.lib.messagelistener.Registry')
+@patch('openlp.plugins.presentations.lib.messagelistener.HideMode')
+@patch.object(Controller, 'slide')
+def test_add_handler_slidenumber_one(
+        mocked_slide, mocked_hide_mode, mocked_registry, mocked_presentation_list):
+    """
+    Test that add_handler calls slide(), start_presentation(), and Registry().execute() when slide_no = 1.
+    """
+    # GIVEN: A Controller, a mocked document controller, and dependencies
+    mocked_hide_mode.Screen = "mocked_screen_mode"
+    controller = Controller(True)
+    mocked_doc_controller = MagicMock()
+    mocked_doc = MagicMock()
+    mocked_doc.load_presentation.return_value = True
+    mocked_doc.start_presentation = MagicMock()
+    mocked_doc_controller.add_document.return_value = mocked_doc
+    mocked_registry_instance = mocked_registry.return_value
 
     # WHEN: Calling add_handler with slide_no = 1
     controller.add_handler(mocked_doc_controller, MagicMock(), None, 1, "uuid")
 
-    # THEN: slide() should have been called
+    # THEN: slide(), start_presentation(), and Registry.execute() should have been called
     mocked_slide.assert_called_once_with(1)
+    mocked_doc.start_presentation.assert_called_once()
+    mocked_registry_instance.execute.assert_called_with('live_display_hide', mocked_hide_mode.Screen)
