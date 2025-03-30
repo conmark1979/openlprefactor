@@ -41,6 +41,7 @@ if is_win():
     import win32gui
     import win32ui
     import pywintypes
+    import winreg
 
 log = logging.getLogger(__name__)
 
@@ -326,45 +327,57 @@ class PowerpointDocument(PresentationDocument):
             self.show_error_msg()
 
     if is_win():
+        def modify_PowerPoint_registry(self, new_value):
+            """
+            Changes the registry key used by PowerPoint to control which monitor is used when in fullscreen.
+            The state of the registry key before the change is cached and rolled back imediatly after
+            the presentation is startet.
+            """
+            if not isinstance(new_value, str):
+                log.warning('modify_PowerPoint_registry called with a new value that is not a string.')
+                return
+            pp_version = 'Failed to find PowerPoint Version'
+            try:
+                pp_version = self.presentation.Parent.Application.Version
+                reg = winreg.OpenKey(winreg.HKEY_CURRENT_USER, f'SOFTWARE\Microsoft\Office\{pp_version}\PowerPoint\Options', 0, winreg.KEY_ALL_ACCESS | winreg.KEY_WOW64_32KEY)
+                original_value = winreg.QueryValueEx(reg, 'DisplayMonitor')[0]
+                if not new_value == original_value:
+                    winreg.SetValueEx(reg, 'DisplayMonitor', 0, winreg.REG_SZ, new_value)
+                winreg.CloseKey(reg)
+                return original_value
+            except OSError:
+                log.warning(f'Unable to change PowerPoint setting for selecting the presentation monitor. PowerPoint version used for registry access: {pp_version}')
+
         def start_presentation(self):
             """
             Starts a presentation from the beginning.
             """
             log.debug('start_presentation')
-            # SlideShowWindow measures its size/position by points, not pixels
-            # https://technet.microsoft.com/en-us/library/dn528846.aspx
-            try:
-                dpi = win32ui.GetActiveWindow().GetDC().GetDeviceCaps(88)
-            except win32ui.error:
-                try:
-                    dpi = win32ui.GetForegroundWindow().GetDC().GetDeviceCaps(88)
-                except win32ui.error:
-                    dpi = 96
-            size = ScreenList().current.display_geometry
             ppt_window = None
+            change_PowerPoint_monitor = not Registry().get('settings').value('presentations/powerpoint control window')
             try:
+                # Set presentation to run in fullscreen on the correct monitor if not controlled by PowerPoint
+                if change_PowerPoint_monitor:
+                    self.presentation.SlideShowSettings.ShowType = 1
+                    original_value = self.modify_PowerPoint_registry(ScreenList().current.raw_screen.name())
                 # Disable the presentation console
                 self.presentation.SlideShowSettings.ShowPresenterView = 0
                 # Start the presentation
                 ppt_window = self.presentation.SlideShowSettings.Run()
+                # Revert temporary changes to PowerPoint monitor settings
+                if change_PowerPoint_monitor:
+                    self.modify_PowerPoint_registry(original_value)
             except (AttributeError, pywintypes.com_error):
                 log.exception('Caught exception while in start_presentation')
                 trace_error_handler(log)
                 self.show_error_msg()
-            if ppt_window and not Registry().get('settings').value('presentations/powerpoint control window'):
-                try:
-                    ppt_window.Top = size.y() * 72 / dpi
-                    ppt_window.Height = size.height() * 72 / dpi
-                    ppt_window.Left = size.x() * 72 / dpi
-                    ppt_window.Width = size.width() * 72 / dpi
-                except AttributeError:
-                    log.exception('AttributeError while in start_presentation')
             # Find the presentation window and save the handle for later
             self.presentation_hwnd = None
+            size = ScreenList().current.display_geometry
             if ppt_window:
                 log.debug('main display size:  y={y:d}, height={height:d}, '
-                          'x={x:d}, width={width:d}'.format(y=size.y(), height=size.height(),
-                                                            x=size.x(), width=size.width()))
+                          'x={x:d}, width={width:d}'.format(y=int(size.y()), height=int(size.height()),
+                                                            x=int(size.x()), width=int(size.width())))
                 try:
                     win32gui.EnumWindows(self._window_enum_callback, size)
                 except pywintypes.error:

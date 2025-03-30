@@ -252,3 +252,132 @@ def test_presentation_is_in_cloud(file_path, expected_is_in_cloud, expected_same
         'is_in_cloud should be false because this file is locally stored'
     assert (doc.presentation_file == doc.presentation_controller_file) == expected_same_file_name, \
         'presentation_file should have the same value as presentation_controller_file'
+
+
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
+def test_modify_powerpoint_registry_success(mocked_winreg, get_thumbnail_folder):
+    """
+    Test that modify_PowerPoint_registry correctly updates the registry key and returns the original value.
+    """
+    # GIVEN: A PowerPointDocument instance and mocked registry interactions
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    doc.presentation = MagicMock()
+    doc.presentation.Parent.Application.Version = '16.0'  
+    mocked_key = MagicMock()
+    mocked_winreg.OpenKey.return_value = mocked_key
+    mocked_winreg.QueryValueEx.return_value = ('original_value',)
+    
+    # WHEN: Calling modify_PowerPoint_registry with a new value different from the original
+    original_value = doc.modify_PowerPoint_registry('new_value')
+    
+    # THEN: The registry key should be updated, and the original value should be returned
+    mocked_winreg.SetValueEx.assert_called_once_with(mocked_key, 'DisplayMonitor', 0, mocked_winreg.REG_SZ, 'new_value')
+    mocked_winreg.CloseKey.assert_called_once_with(mocked_key)
+    assert original_value == 'original_value'
+
+
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
+def test_modify_powerpoint_registry_failure(mocked_winreg, get_thumbnail_folder):
+    """
+    Test that modify_PowerPoint_registry handles OSError gracefully and logs a warning.
+    """
+    # GIVEN: A PowerPointDocument instance and a registry access failure
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    doc.presentation = MagicMock()
+    doc.presentation.Parent.Application.Version = '16.0'
+    mocked_winreg.OpenKey.side_effect = OSError
+
+    # WHEN: Calling modify_PowerPoint_registry
+    mocked_log = patch('openlp.plugins.presentations.lib.powerpointcontroller.log').start()
+    original_value = doc.modify_PowerPoint_registry('new_value')
+
+    # THEN: A warning should be logged, and no value should be returned
+    mocked_log.warning.assert_called_once()
+    assert original_value is None
+
+
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.log.warning')
+def test_modify_powerpoint_registry_none_value(mocked_log, get_thumbnail_folder):
+    """
+    Test that modify_PowerPoint_registry logs a warning and returns None when called with None as the new_value.
+    """
+    # GIVEN: A PowerPointDocument instance
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+
+    # WHEN: Calling modify_PowerPoint_registry with None
+    result = doc.modify_PowerPoint_registry(None)
+
+    # THEN: A warning should be logged, and the function should return None
+    mocked_log.assert_called_once_with('modify_PowerPoint_registry called with a new value that is not a string.')
+    assert result is None
+
+
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
+@patch.object(PowerpointDocument, 'modify_PowerPoint_registry')
+def test_start_presentation_success(mocked_modify_registry, mocked_registry, mocked_screen_list, mocked_win32gui, get_thumbnail_folder):
+    """
+    Test that start_presentation correctly initializes and starts the PowerPoint slideshow,
+    and that modify_PowerPoint_registry and activateWindow are called correctly.
+    """
+    # GIVEN: A PowerPointDocument instance, mocked dependencies, and a presentation instance
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    mocked_presentation = MagicMock()
+    mocked_presentation.SlideShowSettings = MagicMock()
+    mocked_presentation.SlideShowSettings.ShowType = None
+    mocked_presentation.SlideShowSettings.ShowPresenterView = None
+    doc.presentation = mocked_presentation
+    mocked_activate_window = MagicMock()
+    mocked_registry.return_value.get.return_value.activateWindow = mocked_activate_window
+    mocked_registry().get().value.return_value = False
+    mocked_geometry = MagicMock()
+    mocked_geometry.x.return_value = 0
+    mocked_geometry.y.return_value = 0
+    mocked_geometry.width.return_value = 1920
+    mocked_geometry.height.return_value = 1080
+    mocked_screen_list.return_value.__len__.return_value = 2
+    mocked_screen = mocked_screen_list.return_value.current
+    mocked_screen.raw_screen.name.return_value = 'Monitor1'
+    mocked_screen.display_geometry.return_value = mocked_geometry
+    
+    # WHEN: Calling start_presentation
+    doc.start_presentation()
+
+    # THEN: The slideshow should start, and registry modifications should be handled correctly
+    assert mocked_presentation.SlideShowSettings.ShowType == 1, 'SlideShowSettings.ShowType should be 1'
+    assert mocked_presentation.SlideShowSettings.ShowPresenterView == 0, 'SlideShowSettings.ShowPresenterView should be 0'
+    mocked_presentation.SlideShowSettings.Run.assert_called_once()
+    assert mocked_modify_registry.call_count == 2, 'modify_PowerPoint_registry should be called twice'
+    mocked_activate_window.assert_called_once(), 'activateWindow should be called once'
+    mocked_win32gui.EnumWindows.assert_called_once_with(doc._window_enum_callback, mocked_screen.display_geometry)
+
+
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
+@patch.object(PowerpointDocument, 'modify_PowerPoint_registry')
+def test_start_presentation_failure(mocked_modify_registry, mocked_registry, mocked_screen_list, mocked_win32gui, get_thumbnail_folder):
+    """
+    Test that start_presentation handles exceptions correctly when an AttributeError or pywintypes.com_error occurs.
+    """
+    # GIVEN: A PowerPointDocument instance and mocked dependencies
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    mocked_presentation = MagicMock()
+    mocked_presentation.SlideShowSettings = MagicMock()
+    doc.presentation = mocked_presentation
+    mocked_registry().get().value.return_value = True
+    mocked_log = patch('openlp.plugins.presentations.lib.powerpointcontroller.log').start()
+    mocked_show_error_msg = patch.object(doc, 'show_error_msg').start()
+    mocked_trace_error_handler = patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler').start()
+    mocked_presentation.SlideShowSettings.Run.side_effect = AttributeError("Mocked AttributeError")
+    
+    # WHEN: Calling start_presentation, expecting an exception to be handled
+    doc.start_presentation()
+    
+    # THEN: The exception should be logged and error handling functions should be called
+    mocked_log.exception.assert_called_once_with('Caught exception while in start_presentation')
+    mocked_trace_error_handler.assert_called_once_with(mocked_log)
+    mocked_show_error_msg.assert_called_once()
+    mocked_modify_registry.assert_not_called()
+    mocked_win32gui.EnumWindows.assert_not_called()
