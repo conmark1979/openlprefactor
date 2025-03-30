@@ -328,9 +328,17 @@ if is_win():
         mocked_presentation.SlideShowSettings.ShowType = None
         mocked_presentation.SlideShowSettings.ShowPresenterView = None
         doc.presentation = mocked_presentation
-        mocked_activate_window = MagicMock()
-        mocked_registry.return_value.get.return_value.activateWindow = mocked_activate_window
-        mocked_registry().get().value.return_value = False
+        mocked_registry_instance = MagicMock()
+        mocked_registry.return_value = mocked_registry_instance
+        mocked_main_window = MagicMock()
+        mocked_settings = MagicMock()
+        mocked_registry_instance.get.side_effect = (
+            lambda key: mocked_main_window if key == 'main_window'
+            else mocked_settings)
+        mocked_main_window.activateWindow = MagicMock()
+        mocked_value = MagicMock()
+        mocked_value.value = 0
+        mocked_settings.value.return_value = mocked_value
         mocked_geometry = MagicMock()
         mocked_geometry.x.return_value = 0
         mocked_geometry.y.return_value = 0
@@ -349,7 +357,7 @@ if is_win():
         assert mocked_presentation.SlideShowSettings.ShowPresenterView == 0, 'ShowPresenterView should be 0'
         mocked_presentation.SlideShowSettings.Run.assert_called_once()
         assert mocked_modify_registry.call_count == 2, 'modify_PowerPoint_registry should be called twice'
-        mocked_activate_window.assert_called_once(), 'activateWindow should be called once'
+        mocked_main_window.activateWindow.assert_called_once(), 'activateWindow should be called once'
         mocked_win32gui.EnumWindows.assert_called_once_with(doc._window_enum_callback, mocked_screen.display_geometry)
 
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
@@ -366,7 +374,11 @@ if is_win():
         mocked_presentation = MagicMock()
         mocked_presentation.SlideShowSettings = MagicMock()
         doc.presentation = mocked_presentation
-        mocked_registry().get().value.return_value = True
+        mocked_get = MagicMock()
+        mocked_value = MagicMock()
+        mocked_value.value = 1
+        mocked_get.value.return_value = mocked_value
+        mocked_registry.return_value.get.return_value = mocked_get
         mocked_log = patch('openlp.plugins.presentations.lib.powerpointcontroller.log').start()
         mocked_show_error_msg = patch.object(doc, 'show_error_msg').start()
         mocked_trace_error_handler = (

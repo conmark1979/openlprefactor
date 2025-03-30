@@ -357,7 +357,8 @@ class PowerpointDocument(PresentationDocument):
             """
             log.debug('start_presentation')
             ppt_window = None
-            change_PowerPoint_monitor = not Registry().get('settings').value('presentations/powerpoint control window')
+            change_PowerPoint_monitor = not Registry() \
+                .get('settings').value('presentations/powerpoint control window').value
             try:
                 # Set presentation to run in fullscreen on the correct monitor if not controlled by PowerPoint
                 if change_PowerPoint_monitor:
