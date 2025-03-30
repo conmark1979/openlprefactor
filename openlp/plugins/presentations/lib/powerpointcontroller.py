@@ -338,7 +338,8 @@ class PowerpointDocument(PresentationDocument):
             pp_version = 'Failed to find PowerPoint Version'
             try:
                 pp_version = self.presentation.Parent.Application.Version
-                reg = winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf'SOFTWARE\Microsoft\Office\{pp_version}\PowerPoint\Options', 
+                reg = winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                     rf'SOFTWARE\Microsoft\Office\{pp_version}\PowerPoint\Options',
                                      0, winreg.KEY_ALL_ACCESS | winreg.KEY_WOW64_32KEY)
                 original_value = winreg.QueryValueEx(reg, 'DisplayMonitor')[0]
                 if not new_value == original_value:

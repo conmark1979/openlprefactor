@@ -272,7 +272,7 @@ if is_win():
         original_value = doc.modify_PowerPoint_registry('new_value')
 
         # THEN: The registry key should be updated, and the original value should be returned
-        mocked_winreg.SetValueEx.assert_called_once_with(mocked_key, 'DisplayMonitor', 0, 
+        mocked_winreg.SetValueEx.assert_called_once_with(mocked_key, 'DisplayMonitor', 0,
                                                          mocked_winreg.REG_SZ, 'new_value')
         mocked_winreg.CloseKey.assert_called_once_with(mocked_key)
         assert original_value == 'original_value'
@@ -315,7 +315,7 @@ if is_win():
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
     @patch.object(PowerpointDocument, 'modify_PowerPoint_registry')
-    def test_start_presentation_success(mocked_modify_registry, mocked_registry, 
+    def test_start_presentation_success(mocked_modify_registry, mocked_registry,
                                         mocked_screen_list, mocked_win32gui, get_thumbnail_folder):
         """
         Test that start_presentation correctly initializes and starts the PowerPoint slideshow,
@@ -356,7 +356,7 @@ if is_win():
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
     @patch.object(PowerpointDocument, 'modify_PowerPoint_registry')
-    def test_start_presentation_failure(mocked_modify_registry, mocked_registry, 
+    def test_start_presentation_failure(mocked_modify_registry, mocked_registry,
                                         mocked_screen_list, mocked_win32gui, get_thumbnail_folder):
         """
         Test that start_presentation handles exceptions correctly when an AttributeError or pywintypes.com_error occurs.
