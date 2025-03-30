@@ -39,7 +39,6 @@ if is_win():
     from win32com.client import Dispatch
     import win32con
     import win32gui
-    import win32ui
     import pywintypes
     import winreg
 
@@ -339,14 +338,17 @@ class PowerpointDocument(PresentationDocument):
             pp_version = 'Failed to find PowerPoint Version'
             try:
                 pp_version = self.presentation.Parent.Application.Version
-                reg = winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf'SOFTWARE\Microsoft\Office\{pp_version}\PowerPoint\Options', 0, winreg.KEY_ALL_ACCESS | winreg.KEY_WOW64_32KEY)
+                reg = winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf'SOFTWARE\Microsoft\Office\{pp_version}\PowerPoint\Options', 
+                                     0, winreg.KEY_ALL_ACCESS | winreg.KEY_WOW64_32KEY)
                 original_value = winreg.QueryValueEx(reg, 'DisplayMonitor')[0]
                 if not new_value == original_value:
                     winreg.SetValueEx(reg, 'DisplayMonitor', 0, winreg.REG_SZ, new_value)
                 winreg.CloseKey(reg)
                 return original_value
             except OSError:
-                log.warning(f'Unable to change PowerPoint setting for selecting the presentation monitor. PowerPoint version used for registry access: {pp_version}')
+                log.warning(
+                    f'Unable to change PowerPoint setting for selecting the presentation monitor. '
+                    f'PowerPoint version used for registry access: {pp_version}')
 
         def start_presentation(self):
             """
