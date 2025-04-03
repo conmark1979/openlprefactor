@@ -106,14 +106,14 @@ class MidiEventTransmitter:
         _channel = int(self.midi_config.output_device_channel - 1)
 
         if not ("event_" in event_type):
-            print(f"MidiEventTransmitter | Ignore state [{event_type}]. It is not a mapping.")
+            # print(f"MidiEventTransmitter | Ignore state [{event_type}]. It is not a mapping.")
             return midi_message
 
         try:
             mapping = getattr(self.midi_config, event_type)
         except Exception:
             logging.error(f"Event mapping not found for [{event_type}] !")
-            print(f"MidiEventTransmitter | ERROR: Event mapping not found for [{event_type}]!")
+            # print(f"MidiEventTransmitter | ERROR: Event mapping not found for [{event_type}]!")
 
         if mapping:
             # Get the Message type
@@ -134,8 +134,7 @@ class MidiEventTransmitter:
             midi_message = self.create_midi_message(msg_type=_midi_type, channel=_channel,
                                                     data1=mapping.midi_data, data2=velocity_or_value)
 
-            event_type_disp = event_type.replace('_', ' ')
-            print(f"MidiEventTransmitter | Show {event_type_disp} changed to [{to_value}] with [{midi_message}]!")
+            # print(f"MidiEventTransmitter | Show {event_type.replace('_', ' ')} changed to [{to_value}] with [{midi_message}]!")
 
         return midi_message
 
