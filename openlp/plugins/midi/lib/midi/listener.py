@@ -2,7 +2,7 @@ import time
 from typing import Callable
 
 from openlp.core.threading import ThreadWorker  # , run_thread, make_remove_thread # TODO: might be used, if not cleanup
-from openlp.plugins.midi.lib.midi.listeners.mido import MidiEventListener as Selected_MidiEventListener
+from openlp.plugins.midi.lib.midi.listeners.unified_mido import UnifiedMido as Selected_MidiEventListener
 
 MidiEventListener = Selected_MidiEventListener
 
