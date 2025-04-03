@@ -26,6 +26,7 @@ It handles the threading various elements and threads to connect the relevant si
 """
 
 import logging
+import threading
 
 from dataclasses import dataclass
 from typing import Optional, Union
@@ -94,8 +95,8 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
                     self.post_bootstrap = True
                 else:
                     self.try_poller_hook_signals()
-                self.transmitter_worker.reset_device_midi_state()
-                self.initialize_device_state_to_openlp()
+                # Run the reset and initialization asynchronously
+                threading.Thread(target=self._reset_device_state_async, daemon=True).start()
 
         state_mgr.set_variable_control_offset(get_midi_configuration().control_offset)  # TODO: a bit of lazy setup
         state_mgr.set_play_action_type(get_midi_configuration().play_button_is_toggle)  # TODO: a bit of lazy setup
@@ -145,6 +146,14 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
         diff = dict_diff(dummy, state)
 
         self.transmitter_worker.handle_state_change(diff)
+
+    def _reset_device_state_async(self):
+        """
+        Run transmitter_worker.reset_device_midi_state() and
+        initialize_device_state_to_openlp() in a background thread.
+        """
+        self.transmitter_worker.reset_device_midi_state()
+        self.initialize_device_state_to_openlp()
 
     def send_message(self, message: MidiServiceMessage):
         # Using a signal to run emission on this thread
