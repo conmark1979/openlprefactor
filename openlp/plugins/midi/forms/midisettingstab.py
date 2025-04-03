@@ -469,6 +469,7 @@ class MidiSettingsTab(SettingsTab):
         # self._save_profile_callback() # TODO: consider if you want to save the current profile on clicking "OK"
         # TODO: maybe there should be a dialogue asking if the changes should be saved.
         # TODO: That means we have to have a way to extract state and compare it to change if there is something to save
+        # self._auto_save_latest_profile() # NOTE: this is now implemented
         MidiSettingsTab.update_listeners(callback_type="on_cfg_close")
         pass
 
@@ -798,6 +799,53 @@ class MidiSettingsTab(SettingsTab):
             isEnabled = False
         self.rename_profile_button.setEnabled(isEnabled)
         self.delete_profile_button.setEnabled(isEnabled)
+
+    def _compare_state_to_saved_profile(self) -> bool:
+        """
+        Compare the current UI configuration state with the stored profile state.
+        Returns True if they are identical, or False if there are differences.
+        """
+        # Get current state from the UI
+        current_state = self.get_ui_configuration_state()
+
+        # Get the name of the currently selected profile
+        current_profile = self.profile_dropdown.currentText()
+
+        # Load the saved state for the current profile
+        saved_state = self.db_manager.get_profile_state(current_profile)
+
+        # A simple way to compare is to check if the dictionaries are equal
+        # Depending on your data structure, you might need a more robust comparison
+        return current_state == saved_state
+
+    def _auto_save_latest_profile(self):
+        """
+        Automatically save the current configuration to a special profile '== latest =='
+        if it differs from the saved state.
+        """
+        if not self._compare_state_to_saved_profile():
+            latest_profile_name = "== latest =="
+
+            # Check if the '== latest ==' profile already exists.
+            profiles = self.db_manager.get_all_profiles()
+            if latest_profile_name not in profiles:
+                # Create the profile if it does not exist
+                self.db_manager.create_profile(latest_profile_name)
+
+            # Get the current UI state
+            config_state = self.get_ui_configuration_state()
+            action_keys = self.db_manager.get_midi_event_action_key_list()
+
+            # Save each property to the database, similar to your _save_profile_callback method
+            for property_name, value in config_state.items():
+                if property_name in action_keys:
+                    value = SimpleNamespace(**value)
+                self.db_manager.set_property(latest_profile_name, property_name, value)
+
+            # Set this profile as the current one (or just update it without changing the UI selection)
+            self.db_manager.set_profile_as_currently_selected(latest_profile_name)
+
+            print("Auto-saved current configuration to profile '== latest =='")
 
     # ============== MIDI assignment handlers section ==============
 
