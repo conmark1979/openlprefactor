@@ -79,7 +79,7 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
         if Registry().get_flag('midi_service_active'):
             self.start()
 
-    def start(self):
+    def _start(self):
         """
         Start the MIDI listener.
         """
@@ -103,6 +103,12 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
 
             state_mgr.set_variable_control_offset(get_midi_configuration().control_offset)  # TODO: a bit of lazy setup
             state_mgr.set_play_action_type(get_midi_configuration().play_button_is_toggle)  # TODO: a bit of lazy setup
+
+    def start(self):
+        """
+        Start the MIDI listener asynchronously.
+        """
+        threading.Thread(target=self._start, daemon=True).start()
 
     def start_listener(self):
         with self._listener_lock:
@@ -178,7 +184,7 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
         except Exception:
             log.error('ERROR: Failed to hook poller signals!')
 
-    def close(self):
+    def _close(self):
         """
         Closes the Midi service and detach associated signals
         """
@@ -200,6 +206,12 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
                 self.stop_listener()
             finally:
                 self.listener_worker = None
+
+    def close(self):
+        """
+        Closes the Midi service asynchronously.
+        """
+        threading.Thread(target=self._close, daemon=True).start()
 
     def __del__(self):
         self.close()
