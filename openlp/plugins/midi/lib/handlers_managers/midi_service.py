@@ -67,6 +67,8 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
         super(MidiControlService, self).__init__()
         # TODO: super(MidiControlService, self).__init__(parent)
         # TODO: do i need to specify the parent here
+        self._service_lock = threading.RLock()  # Lock for start/close operations
+        self._listener_lock = threading.RLock()  # Lock for listener start/stop operations
         self.listener_worker = None
         self.transmitter_worker = None
         self._send_message_signal.connect(self.__handle_message_signal)
@@ -81,59 +83,62 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
         """
         Start the MIDI listener.
         """
-        if self.listener_worker is None:
-            self.start_listener()
+        with self._service_lock:
+            if self.listener_worker is None:
+                self.start_listener()
 
-        if self.transmitter_worker is None:
-            self.transmitter_worker = MidiEventTransmitter()
-            if not self.transmitter_worker.is_disabled():
-                state_mgr.poller_changed.connect(self.handle_poller_signal)
-                # Only hooking poller signals after all UI is available
-                if not self.post_bootstrap:
-                    # NOTE: it's simply a matter of not know if the first time, it will be initialized post UI ready
-                    Registry().register_function('bootstrap_completion', self.try_poller_hook_signals)
-                    self.post_bootstrap = True
-                else:
-                    self.try_poller_hook_signals()
-                # Run the reset and initialization asynchronously
-                threading.Thread(target=self._reset_device_state_async, daemon=True).start()
+            if self.transmitter_worker is None:
+                self.transmitter_worker = MidiEventTransmitter()
+                if not self.transmitter_worker.is_disabled():
+                    state_mgr.poller_changed.connect(self.handle_poller_signal)
+                    # Only hooking poller signals after all UI is available
+                    if not self.post_bootstrap:
+                        # NOTE: it's simply a matter of not know if the first time, it will be initialized post UI ready
+                        Registry().register_function('bootstrap_completion', self.try_poller_hook_signals)
+                        self.post_bootstrap = True
+                    else:
+                        self.try_poller_hook_signals()
+                    # Run the reset and initialization asynchronously
+                    threading.Thread(target=self._reset_device_state_async, daemon=True).start()
 
-        state_mgr.set_variable_control_offset(get_midi_configuration().control_offset)  # TODO: a bit of lazy setup
-        state_mgr.set_play_action_type(get_midi_configuration().play_button_is_toggle)  # TODO: a bit of lazy setup
+            state_mgr.set_variable_control_offset(get_midi_configuration().control_offset)  # TODO: a bit of lazy setup
+            state_mgr.set_play_action_type(get_midi_configuration().play_button_is_toggle)  # TODO: a bit of lazy setup
 
     def start_listener(self):
-        if self.listener_worker is None:
-            self.listener_worker = MidiEventListener(on_receive_callback_ref=state_mgr.doEventCallbackSignal.emit)
-            self.listener_worker.transmit_callback = self.initialize_device_state_to_openlp
-            # After initialization figure out the type
-            if (self.listener_worker.__str__() == 'MidiEventListener_worker_v1' or
-                    self.listener_worker.__str__() == 'MidiEventListener_worker_NB' or
-                    self.listener_worker.__str__() == 'MidiEventListener_INSEPTION'):  # TODO TRIPPY
-                make_remove_thread(self.listener_worker.__str__())  # TODO just in case
-                run_thread(self.listener_worker, self.listener_worker.__str__())
-            else:
-                self.listener_worker.start()
+        with self._listener_lock:
+            if self.listener_worker is None:
+                self.listener_worker = MidiEventListener(on_receive_callback_ref=state_mgr.doEventCallbackSignal.emit)
+                self.listener_worker.transmit_callback = self.initialize_device_state_to_openlp
+                # After initialization figure out the type
+                if (self.listener_worker.__str__() == 'MidiEventListener_worker_v1' or
+                        self.listener_worker.__str__() == 'MidiEventListener_worker_NB' or
+                        self.listener_worker.__str__() == 'MidiEventListener_INSEPTION'):  # TODO TRIPPY
+                    make_remove_thread(self.listener_worker.__str__())  # TODO just in case
+                    run_thread(self.listener_worker, self.listener_worker.__str__())
+                else:
+                    self.listener_worker.start()
 
     def stop_listener(self):
-        if self.listener_worker:
-            # TODO: this is for testing A/B ... /C/D/E comparison
-            self.listener_worker.stop()
-            if self.listener_worker.__str__() == "MidiEventListener_worker_v1":  # NOTE: this will be
-                # MidiEventListener_worker <= the blocking listener
-                make_remove_thread(self.listener_worker.__str__())  # TODO: it never coms here because it hasn't
-                # TODO ugly -- managed to close the thread
-                import time
-                time.sleep(1)  # TODO: we block to test if this will allow the thread to close in the mean time
-                if is_thread_finished(self.listener_worker.__str__()):
+        with self._listener_lock:
+            if self.listener_worker:
+                # TODO: this is for testing A/B ... /C/D/E comparison
+                self.listener_worker.stop()
+                if self.listener_worker.__str__() == "MidiEventListener_worker_v1":  # NOTE: this will be
+                    # MidiEventListener_worker <= the blocking listener
                     make_remove_thread(self.listener_worker.__str__())  # TODO: it never coms here because it hasn't
                     # TODO ugly -- managed to close the thread
-                # else:
-                #     print(f"The [{self.listener_worker.__str__()}] thread is not finished!")
-                #     thread_info = Registry().get('application').worker_threads.get
-                #                                                       (self.listener_worker.__str__())['thread']
-                #     del thread_info
-                #     make_remove_thread(self.listener_worker.__str__())
-                # #     raise("The thread is not stopping. It's likely blocked!")
+                    import time
+                    time.sleep(1)  # TODO: we block to test if this will allow the thread to close in the mean time
+                    if is_thread_finished(self.listener_worker.__str__()):
+                        make_remove_thread(self.listener_worker.__str__())  # TODO: it never coms here because it hasn't
+                        # TODO ugly -- managed to close the thread
+                    # else:
+                    #     print(f"The [{self.listener_worker.__str__()}] thread is not finished!")
+                    #     thread_info = Registry().get('application').worker_threads.get
+                    #                                                       (self.listener_worker.__str__())['thread']
+                    #     del thread_info
+                    #     make_remove_thread(self.listener_worker.__str__())
+                    # #     raise("The thread is not stopping. It's likely blocked!")
 
     @QtCore.Slot()
     def handle_poller_signal(self):
@@ -141,6 +146,9 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
             self.transmitter_worker.handle_state_change(state_mgr.get_state_diff())
 
     def initialize_device_state_to_openlp(self):
+        if self.transmitter_worker.is_disabled() or not self.transmitter_worker.midi_output:
+            return
+
         state = state_mgr.get_openlp_state()
         dummy = {event: None for event, _ in state.items()}
         diff = dict_diff(dummy, state)
@@ -177,20 +185,21 @@ class MidiControlService(RegistryBase, RegistryProperties, QtCore.QObject, LogMi
         if not Registry().get_flag('midi_service_active'):
             return
 
-        try:
-            if not self.transmitter_worker.is_disabled():
-                state_mgr.poller_changed.disconnect(self.handle_poller_signal)
-                state_mgr.unhook_signals()
-            # Close the emitter
-            self.transmitter_worker.close()
-        finally:
-            self.transmitter_worker = None
+        with self._service_lock:
+            try:
+                if not self.transmitter_worker.is_disabled():
+                    state_mgr.poller_changed.disconnect(self.handle_poller_signal)
+                    state_mgr.unhook_signals()
+                # Close the emitter
+                self.transmitter_worker.close()
+            finally:
+                self.transmitter_worker = None
 
-        try:
-            # Stop the listener
-            self.stop_listener()
-        finally:
-            self.listener_worker = None
+            try:
+                # Stop the listener
+                self.stop_listener()
+            finally:
+                self.listener_worker = None
 
     def __del__(self):
         self.close()
