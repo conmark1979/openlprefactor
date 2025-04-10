@@ -223,8 +223,6 @@ test-display:
   script:
     - yarn install
     - yarn test --browsers ChromiumHeadlessCI
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 build-source:
   stage: build
