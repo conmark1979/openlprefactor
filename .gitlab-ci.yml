@@ -251,9 +251,9 @@ build-source:
       else
           git fetch --tags
           python setup.py sdist
-          rm -f ./dist/*
+          rm -f dist/*
           VERSION=`cat openlp/.version`
-          git archive -o "./dist/OpenLP-${VERSION}.tar.gz" HEAD .
+          git archive -o "dist/OpenLP-${VERSION}.tar.gz" HEAD .
       fi
   # artifacts:
   #   name: $CI_COMMIT_REF_SLUG
