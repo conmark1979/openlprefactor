@@ -261,6 +261,8 @@ build-source:
     paths:
       - dist
     expire_in: 1 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
 
 build-windows:
   stage: build
