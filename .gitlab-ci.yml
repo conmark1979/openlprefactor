@@ -255,13 +255,13 @@ build-source:
           VERSION=`cat openlp/.version`
           git archive -o "dist/OpenLP-${VERSION}.tar.gz" HEAD .
       fi
-  # artifacts:
-  #   name: $CI_COMMIT_REF_SLUG
-  #   paths:
-  #     - dist
-  #   expire_in: 1 days
-  # rules:
-  #   - if: $CI_COMMIT_BRANCH == "master"
+  artifacts:
+    name: $CI_COMMIT_REF_SLUG
+    paths:
+      - dist
+    expire_in: 1 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
 
 build-windows:
   stage: build
