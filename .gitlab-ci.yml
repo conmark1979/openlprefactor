@@ -230,7 +230,8 @@ build-source:
   script:
     - >
       mkdir -p dist
-      if [[ "$CI_COMMIT_TAG" != "" ]]; then
+      if [ "$CI_COMMIT_TAG" != "" ]
+      then
           git archive -o "dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .
       else
           git fetch --tags
@@ -239,13 +240,13 @@ build-source:
           VERSION=`cat openlp/.version`
           git archive -o "dist/OpenLP-${VERSION}.tar.gz" HEAD .
       fi
-  artifacts:
-    name: $CI_COMMIT_REF_SLUG
-    paths:
-      - dist
-    expire_in: 1 days
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
+  # artifacts:
+  #   name: $CI_COMMIT_REF_SLUG
+  #   paths:
+  #     - dist
+  #   expire_in: 1 days
+  # rules:
+  #   - if: $CI_COMMIT_BRANCH == "master"
 
 build-windows:
   stage: build
