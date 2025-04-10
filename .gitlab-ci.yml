@@ -245,6 +245,7 @@ build-source:
   stage: build
   image: $IMAGE_BASE/pypi
   script: |
+      pip install setuptools
       mkdir -p dist
       if [ "$CI_COMMIT_TAG" != "" ]; then
           git archive -o "dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .
