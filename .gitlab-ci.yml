@@ -21,8 +21,6 @@ lint-python:
   script:
     - sh scripts/generate_resources.sh
     - flake8
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 lint-javascript:
   stage: test
@@ -30,8 +28,6 @@ lint-javascript:
   script:
     - yarn install
     - yarn lint
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 test-pypi:
   stage: test
@@ -42,8 +38,6 @@ test-pypi:
     - pip install -e '.[darkstyle,mysql,odbc,postgresql,spellcheck,sword-bibles,test]'
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 test-debian:
   stage: test
@@ -60,8 +54,6 @@ test-debian:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 test-ubuntu:
   stage: test
@@ -69,8 +61,6 @@ test-ubuntu:
   script:
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 test-fedora:
   stage: test
@@ -79,8 +69,6 @@ test-fedora:
     - sh scripts/generate_resources.sh
     # - xvfb-run -s '-screen 0 1024x768x24' pytest-3 --color=no --disable-warnings
     - xwfb-run -c weston -s \\-geometry -s 1024x768x24 -- pytest
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 test-arch:
   stage: test
@@ -88,8 +76,6 @@ test-arch:
   script:
     - sh scripts/generate_resources.sh
     - xvfb-run -s '-screen 0 1024x768x24' pytest --color=no --disable-warnings
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 .pip_dependencies:
   script:
@@ -230,8 +216,6 @@ test-windows:
     - "# Installing PyICU for Windows from GitHub"
     - pip install https://github.com/cgohlke/pyicu-build/releases/download/v$pyIcuVersion/$pyIcuPackageFileName
     - !reference [.run_tests, script]
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 test-display:
   stage: test
@@ -239,8 +223,6 @@ test-display:
   script:
     - yarn install
     - yarn test --browsers ChromiumHeadlessCI
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 build-source:
   stage: build
@@ -262,6 +244,8 @@ build-source:
     paths:
       - dist
     expire_in: 1 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
 
 build-windows:
   stage: build
