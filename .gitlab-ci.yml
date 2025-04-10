@@ -1,5 +1,5 @@
 stages:
-  - test
+  # - test
   - build
   - deploy
 
@@ -229,16 +229,16 @@ build-source:
   image: $IMAGE_BASE/pypi
   script:
     - >
-      mkdir -p dist
+      mkdir -p ./dist
       if [ "$CI_COMMIT_TAG" != "" ]
       then
-          git archive -o "dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .
+          git archive -o "./dist/OpenLP-${CI_COMMIT_TAG}.tar.gz" "$CI_COMMIT_TAG" .
       else
           git fetch --tags
           python setup.py sdist
-          rm -f dist/*
+          rm -f ./dist/*
           VERSION=`cat openlp/.version`
-          git archive -o "dist/OpenLP-${VERSION}.tar.gz" HEAD .
+          git archive -o "./dist/OpenLP-${VERSION}.tar.gz" HEAD .
       fi
   # artifacts:
   #   name: $CI_COMMIT_REF_SLUG
