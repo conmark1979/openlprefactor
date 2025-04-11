@@ -38,7 +38,6 @@ exceptionform.CHARDET_VERSION = 'CHARDET Test'
 exceptionform.ENCHANT_VERSION = 'Enchant Test'
 exceptionform.MAKO_VERSION = 'Mako Test'
 exceptionform.ICU_VERSION = 'ICU Test'
-exceptionform.VLC_VERSION = 'VLC Test'
 
 MAIL_ITEM_TEXT = ('**OpenLP Bug Report**\nVersion: Trunk Test\n\n--- Details of the Exception. ---\n\n'
                   'Description Test\n\n --- Exception Traceback ---\nopenlp: Traceback Test\n'
@@ -59,7 +58,6 @@ LIBRARY_VERSIONS = OrderedDict([
     ('PyEnchant', 'PyEnchant Test'),
     ('Mako', 'Mako Test'),
     ('pyICU', 'pyICU Test'),
-    ('VLC', 'VLC Test')
 ])
 
 
