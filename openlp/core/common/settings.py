@@ -589,6 +589,7 @@ class Settings(QtCore.QSettings):
     __setting_upgrade_4__ = [
         ('media/vlc arguments', '', [])
     ]
+
     @staticmethod
     def extend_default_settings(default_values):
         """
