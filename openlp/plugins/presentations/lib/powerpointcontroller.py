@@ -222,9 +222,9 @@ class PowerpointDocument(PresentationDocument):
                 if check_for_ghost_window:
                     dpi = ScreenList().current.raw_screen.logicalDotsPerInch()
                     current_window_position = QtCore.QRect(self.presentation.SlideShowWindow.Left * dpi / 72,
-                                                        self.presentation.SlideShowWindow.Top * dpi / 72,
-                                                        self.presentation.SlideShowWindow.Width * dpi / 72,
-                                                        self.presentation.SlideShowWindow.Height * dpi / 72)
+                                                           self.presentation.SlideShowWindow.Top * dpi / 72,
+                                                           self.presentation.SlideShowWindow.Width * dpi / 72,
+                                                           self.presentation.SlideShowWindow.Height * dpi / 72)
                 self.presentation.Close()
                 if check_for_ghost_window:
                     self.close_powerpoint_ghost_window(current_window_position)
@@ -264,8 +264,8 @@ class PowerpointDocument(PresentationDocument):
             if self.presentation.SlideShowWindow.View is None:
                 return False
         except (AttributeError, pywintypes.com_error) as e:
-            # PowerPoint COM error -2147188160: occurs in windowed mode with no SlideShowWindow. (e.g. ShowDesktop)
-            error_code = getattr(e, 'excepinfo', [None]*6)[5]
+            # PowerPoint COM error 2147188160: occurs in windowed mode with no SlideShowWindow. (e.g. ShowDesktop)
+            error_code = getattr(e, 'excepinfo', [None] * 6)[5]
             if error_code != -2147188160:
                 log.exception('Caught exception while in is_active')
                 trace_error_handler(log)
@@ -339,9 +339,9 @@ class PowerpointDocument(PresentationDocument):
             if check_for_ghost_window:
                 dpi = ScreenList().current.raw_screen.logicalDotsPerInch()
                 current_window_position = QtCore.QRect(self.presentation.SlideShowWindow.Left * dpi / 72,
-                                                        self.presentation.SlideShowWindow.Top * dpi / 72,
-                                                        self.presentation.SlideShowWindow.Width * dpi / 72,
-                                                        self.presentation.SlideShowWindow.Height * dpi / 72)
+                                                       self.presentation.SlideShowWindow.Top * dpi / 72,
+                                                       self.presentation.SlideShowWindow.Width * dpi / 72,
+                                                       self.presentation.SlideShowWindow.Height * dpi / 72)
             self.presentation.SlideShowSettings.ShowType = 4
             self.presentation.SlideShowWindow.View.Exit()
             if check_for_ghost_window:
@@ -361,8 +361,9 @@ class PowerpointDocument(PresentationDocument):
             """
             log.debug('start_presentation')
             ppt_window = None
-            change_powerpoint_display_monitor = (Registry() \
-                .get('settings').value('presentations/powerpoint control window') == QtCore.Qt.CheckState.Unchecked)
+            change_powerpoint_display_monitor = (Registry().get('settings')
+                                                 .value('presentations/powerpoint control window')
+                                                 == QtCore.Qt.CheckState.Unchecked)
             is_fullscreen = (ScreenList().current.custom_geometry is None)
             # Configure and run PowerPoint
             try:
@@ -393,8 +394,8 @@ class PowerpointDocument(PresentationDocument):
                           'x={x:d}, width={width:d}'.format(y=int(size.y()), height=int(size.height()),
                                                             x=int(size.x()), width=int(size.width())))
                 try:
-                    win32gui.EnumWindows(lambda hwnd, \
-                                         _: self._window_enum_callback(hwnd, size, search_presentation_window=True), \
+                    win32gui.EnumWindows(lambda hwnd,
+                                         _: self._window_enum_callback(hwnd, size, search_presentation_window=True),
                                          None)
                 except pywintypes.error:
                     # When _window_enum_callback returns False to stop the enumeration (looping over open windows)
@@ -426,19 +427,19 @@ class PowerpointDocument(PresentationDocument):
             # since the presentation window got closed, presentation_hwnd can be reused for this 'ghost window'
             self.presentation_hwnd = None
             try:
-                win32gui.EnumWindows(lambda hwnd, \
-                                     _: self._window_enum_callback(hwnd, size, search_presentation_window=False), \
-                                    None)
+                win32gui.EnumWindows(lambda hwnd,
+                                     _: self._window_enum_callback(hwnd, size, search_presentation_window=False),
+                                     None)
             except pywintypes.error:
                 # When _window_enum_callback returns False to stop the enumeration (looping over open windows),
                 # it causes an exception that is ignored here
                 pass
-            if self.presentation_hwnd != None:
+            if self.presentation_hwnd is not None:
                 try:
                     WM_CLOSE = 0x0010
                     ctypes.windll.user32.PostMessageW(self.presentation_hwnd, WM_CLOSE, 0, 0)
                     return True
-                except:
+                except Exception:
                     log.warning('Caught exception while trying to close possible PowerPoint ghost window')
                     trace_error_handler(log)
                 finally:
@@ -454,7 +455,7 @@ class PowerpointDocument(PresentationDocument):
                     if qt_tuple == win_rect:
                         info = win32api.GetMonitorInfo(hMonitor)
                         return info["Device"]
-            except:
+            except Exception:
                 log.warning('Caught exception while in get_win_display_name_by_geometry')
                 trace_error_handler(log)
             return None
@@ -508,8 +509,8 @@ class PowerpointDocument(PresentationDocument):
                     client_height = usable_rect.bottom - usable_rect.top
                     border_width = (window_width - client_width) // 2
                     caption_hight = window_height - client_height - border_width
-                except:
-                    log.exception(f'Unable to calculate border and titlebar size.')
+                except Exception:
+                    log.exception('Unable to calculate border and titlebar size.')
                     trace_error_handler(log)
             try:
                 dpi = ScreenList().current.raw_screen.logicalDotsPerInch()

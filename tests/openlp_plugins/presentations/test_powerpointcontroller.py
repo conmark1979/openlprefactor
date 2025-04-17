@@ -335,7 +335,7 @@ if is_win():
         # WHEN: Calling is_active
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
                 patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
-                    as mocked_trace_error_handler:
+                as mocked_trace_error_handler:
             result = doc.is_active()
 
         # THEN: It should return False and NOT log an exception
@@ -357,8 +357,8 @@ if is_win():
 
         # WHEN: Calling is_active
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
-            patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
-                    as mocked_trace_error_handler:
+                patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
+                as mocked_trace_error_handler:
             result = doc.is_active()
 
         # THEN: It should return False, log the exception, and call the error handler
@@ -369,7 +369,8 @@ if is_win():
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
     def test_stop_presentation_success(mocked_screen_list, get_thumbnail_folder):
         """
-        Test that stop_presentation sets ShowType, exits the slideshow, and reloads presentation if ghost window was closed.
+        Test that stop_presentation sets ShowType, exits the slideshow, and reloads presentation
+        if ghost window was closed.
         """
         # GIVEN: A PowerPointDocument with a visible presentation and ghost window
         doc = PowerpointDocument(MagicMock(), MagicMock())
@@ -391,8 +392,8 @@ if is_win():
 
         # WHEN: Calling stop_presentation
         with patch.object(doc, 'close_powerpoint_ghost_window', return_value=True) as mocked_close_ghost, \
-            patch.object(doc, 'load_presentation') as mocked_load_presentation:
-                doc.stop_presentation()
+                patch.object(doc, 'load_presentation') as mocked_load_presentation:
+            doc.stop_presentation()
 
         # THEN: View should be exited, and ghost window logic should trigger reload
         assert mocked_slide_show_settings.ShowType == 4
@@ -418,8 +419,8 @@ if is_win():
 
         # WHEN: Calling stop_presentation without triggering ghost window logic
         with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close, \
-            patch.object(doc, 'load_presentation') as mocked_reload:
-                doc.stop_presentation()
+                patch.object(doc, 'load_presentation') as mocked_reload:
+            doc.stop_presentation()
 
         # THEN: The slideshow should exit, but ghost window cleanup and reload should not be triggered
         assert mocked_slide_show_settings.ShowType == 4
@@ -452,8 +453,8 @@ if is_win():
 
         # WHEN: Calling stop_presentation and ghost window is not closed
         with patch.object(doc, 'close_powerpoint_ghost_window', return_value=False) as mocked_close, \
-            patch.object(doc, 'load_presentation') as mocked_reload:
-                doc.stop_presentation()
+                patch.object(doc, 'load_presentation') as mocked_reload:
+            doc.stop_presentation()
 
         # THEN: Ghost window should be checked, but load_presentation should not be triggered
         mocked_slide_show_window.View.Exit.assert_called_once()
@@ -472,8 +473,8 @@ if is_win():
 
         # WHEN: Calling stop_presentation and encountering an exception
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
-            patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace, \
-            patch.object(doc, 'show_error_msg') as mocked_error:
+                patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace, \
+                patch.object(doc, 'show_error_msg') as mocked_error:
             doc.stop_presentation()
 
         # THEN: The error should be logged, traced, and the user should be notified
@@ -484,7 +485,7 @@ if is_win():
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
     def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_list,
-                                                get_thumbnail_folder):
+                                                  get_thumbnail_folder):
         """
         Test that close_presentation closes the presentation and handles ghost window detection when ShowType is 2.
         """
@@ -526,9 +527,10 @@ if is_win():
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
     def test_close_presentation_without_ghost_window(mocked_registry, mocked_screen_list,
-                                                    get_thumbnail_folder):
+                                                     get_thumbnail_folder):
         """
-        Test that close_presentation closes the presentation when ShowType is not 2, without calling ghost window handling.
+        Test that close_presentation closes the presentation when ShowType is not 2,
+        without calling ghost window handling.
         """
         # GIVEN: A presentation with ShowType other than 2
         doc = PowerpointDocument(MagicMock(), MagicMock())
@@ -559,7 +561,7 @@ if is_win():
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
     def test_close_presentation_with_exception(mocked_registry, mocked_screen_list,
-                                            get_thumbnail_folder):
+                                               get_thumbnail_folder):
         """
         Test that close_presentation logs and handles an exception during presentation closing.
         """
@@ -579,8 +581,8 @@ if is_win():
 
         # WHEN: Calling close_presentation and expecting exception to be handled
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
-            patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace:
-                doc.close_presentation()
+                patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace:
+            doc.close_presentation()
 
         # THEN: Exception should be logged, and cleanup still performed
         mocked_log.exception.assert_called_once_with('Caught exception while closing powerpoint presentation')
@@ -696,7 +698,7 @@ if is_win():
                 patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
                 patch.object(doc, 'show_error_msg') as mocked_show_error_msg, \
                 patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
-                    as mocked_trace_error_handler:
+                as mocked_trace_error_handler:
             doc.start_presentation()
 
         # THEN: The exception should be logged and error handling functions should be called
@@ -832,9 +834,9 @@ if is_win():
 
         # WHEN: Calling start_presentation with BringWindowToTop failure
         with patch.object(doc, 'modify_powerpoint_display_monitor') as mocked_modify, \
-            patch.object(doc, 'adjust_powerpoint_window_position') as mocked_adjust_position, \
-            patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log:
-                doc.start_presentation()
+                patch.object(doc, 'adjust_powerpoint_window_position') as mocked_adjust_position, \
+                patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log:
+            doc.start_presentation()
 
         # THEN: BringWindowToTop error is caught and logged
         mocked_win32gui.EnumWindows.assert_called()
@@ -875,9 +877,9 @@ if is_win():
 
         # WHEN: Calling start_presentation
         with patch.object(doc, 'modify_powerpoint_display_monitor'), \
-            patch.object(doc, 'adjust_powerpoint_window_position'), \
-            patch('openlp.plugins.presentations.lib.powerpointcontroller.log'):
-                doc.start_presentation()
+                patch.object(doc, 'adjust_powerpoint_window_position'), \
+                patch('openlp.plugins.presentations.lib.powerpointcontroller.log'):
+            doc.start_presentation()
 
         # THEN: activateWindow should not be called on single screen
         mocked_screen_list.return_value.__len__.assert_called_once()
@@ -944,7 +946,7 @@ if is_win():
         # WHEN: Calling close_powerpoint_ghost_window
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
                 patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
-                    as mocked_trace_error_handler:
+                as mocked_trace_error_handler:
             result = doc.close_powerpoint_ghost_window(size)
 
         # THEN: The exception should be caught, logged, and presentation_hwnd should be reset
@@ -1013,7 +1015,7 @@ if is_win():
 
         # WHEN: Calling get_win_display_name_by_geometry
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
-            patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace:
+                patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace:
             device_name = doc.get_win_display_name_by_geometry(mocked_geometry)
 
         # THEN: Should return None, log a warning, and call trace handler
@@ -1097,7 +1099,7 @@ if is_win():
 
         # THEN: The function should return None since the registry key is missing
         mocked_winreg.SetValueEx.assert_called_once_with(mocked_reg_key, 'DisplayMonitor', 0,
-                                                        mocked_winreg.REG_SZ, 'new_value')
+                                                         mocked_winreg.REG_SZ, 'new_value')
         mocked_winreg.CloseKey.assert_called_once_with(mocked_reg_key)
         assert original_value is None
 
@@ -1145,14 +1147,16 @@ if is_win():
         mocked_screen = mocked_screen_list.return_value.current
         mocked_screen.display_geometry = mocked_geometry
         mocked_screen.raw_screen.logicalDotsPerInch.return_value = 96
-        mocked_ctypes.windll.user32.GetWindowRect.side_effect = lambda hwnd, rect: setattr(rect, 'right', 1040) or \
-                                                                                   setattr(rect, 'bottom', 800) or \
-                                                                                   setattr(rect, 'left', 0) or \
-                                                                                   setattr(rect, 'top', 0)
-        mocked_ctypes.windll.user32.GetClientRect.side_effect = lambda hwnd, rect: setattr(rect, 'right', 1000) or \
-                                                                                   setattr(rect, 'bottom', 760) or \
-                                                                                   setattr(rect, 'left', 0) or \
-                                                                                   setattr(rect, 'top', 0)
+        mocked_ctypes.windll.user32.GetWindowRect.side_effect = lambda hwnd, rect: \
+            setattr(rect, 'right', 1040) or \
+            setattr(rect, 'bottom', 800) or \
+            setattr(rect, 'left', 0) or \
+            setattr(rect, 'top', 0)
+        mocked_ctypes.windll.user32.GetClientRect.side_effect = lambda hwnd, rect: \
+            setattr(rect, 'right', 1000) or \
+            setattr(rect, 'bottom', 760) or \
+            setattr(rect, 'left', 0) or \
+            setattr(rect, 'top', 0)
         mocked_ctypes.byref.side_effect = lambda x: x
 
         # WHEN: Calling adjust_powerpoint_window_position
