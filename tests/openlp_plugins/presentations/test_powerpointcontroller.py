@@ -255,377 +255,363 @@ def test_presentation_is_in_cloud(file_path, expected_is_in_cloud, expected_same
         'presentation_file should have the same value as presentation_controller_file'
 
 
-def test_is_active_true(get_thumbnail_folder):
-    """
-    Test that is_active returns True when presentation and its slideshow window/view are all valid.
-    """
-    # GIVEN: A PowerpointDocument with a loaded presentation and valid SlideShowWindow and View
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    doc.is_loaded = MagicMock(return_value=True)
-    doc.presentation = MagicMock()
-    doc.presentation.SlideShowWindow = MagicMock()
-    doc.presentation.SlideShowWindow.View = MagicMock()
+if is_win():
+    def test_is_active_true(get_thumbnail_folder):
+        """
+        Test that is_active returns True when presentation and its slideshow window/view are all valid.
+        """
+        # GIVEN: A PowerpointDocument with a loaded presentation and valid SlideShowWindow and View
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        doc.is_loaded = MagicMock(return_value=True)
+        doc.presentation = MagicMock()
+        doc.presentation.SlideShowWindow = MagicMock()
+        doc.presentation.SlideShowWindow.View = MagicMock()
 
-    # WHEN: Calling is_active
-    result = doc.is_active()
+        # WHEN: Calling is_active
+        result = doc.is_active()
 
-    # THEN: It should return True
-    assert result is True
+        # THEN: It should return True
+        assert result is True
 
+    def test_is_active_not_loaded(get_thumbnail_folder):
+        """
+        Test that is_active returns False when presentation is not loaded.
+        """
+        # GIVEN: A PowerpointDocument where is_loaded returns False
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        doc.is_loaded = MagicMock(return_value=False)
 
-def test_is_active_not_loaded(get_thumbnail_folder):
-    """
-    Test that is_active returns False when presentation is not loaded.
-    """
-    # GIVEN: A PowerpointDocument where is_loaded returns False
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    doc.is_loaded = MagicMock(return_value=False)
+        # WHEN: Calling is_active
+        result = doc.is_active()
 
-    # WHEN: Calling is_active
-    result = doc.is_active()
+        # THEN: It should return False
+        assert result is False
 
-    # THEN: It should return False
-    assert result is False
+    def test_is_active_no_slideshow_window(get_thumbnail_folder):
+        """
+        Test that is_active returns False when SlideShowWindow is None.
+        """
+        # GIVEN: A PowerpointDocument with a loaded presentation and no SlideShowWindow
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        doc.is_loaded = MagicMock(return_value=True)
+        doc.presentation = MagicMock()
+        doc.presentation.SlideShowWindow = None
 
+        # WHEN: Calling is_active
+        result = doc.is_active()
 
-def test_is_active_no_slideshow_window(get_thumbnail_folder):
-    """
-    Test that is_active returns False when SlideShowWindow is None.
-    """
-    # GIVEN: A PowerpointDocument with a loaded presentation and no SlideShowWindow
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    doc.is_loaded = MagicMock(return_value=True)
-    doc.presentation = MagicMock()
-    doc.presentation.SlideShowWindow = None
+        # THEN: It should return False
+        assert result is False
 
-    # WHEN: Calling is_active
-    result = doc.is_active()
+    def test_is_active_no_view(get_thumbnail_folder):
+        """
+        Test that is_active returns False when SlideShowWindow.View is None.
+        """
+        # GIVEN: A PowerpointDocument with SlideShowWindow but no View
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        doc.is_loaded = MagicMock(return_value=True)
+        doc.presentation = MagicMock()
+        doc.presentation.SlideShowWindow = MagicMock()
+        doc.presentation.SlideShowWindow.View = None
 
-    # THEN: It should return False
-    assert result is False
+        # WHEN: Calling is_active
+        result = doc.is_active()
 
+        # THEN: It should return False
+        assert result is False
 
-def test_is_active_no_view(get_thumbnail_folder):
-    """
-    Test that is_active returns False when SlideShowWindow.View is None.
-    """
-    # GIVEN: A PowerpointDocument with SlideShowWindow but no View
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    doc.is_loaded = MagicMock(return_value=True)
-    doc.presentation = MagicMock()
-    doc.presentation.SlideShowWindow = MagicMock()
-    doc.presentation.SlideShowWindow.View = None
+    def test_is_active_com_error_known(get_thumbnail_folder):
+        """
+        Test that is_active handles a known COM error (-2147188160) and returns False.
+        """
+        # GIVEN: A PowerpointDocument that raises a known COM error from SlideShowWindow
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        doc.is_loaded = MagicMock(return_value=True)
+        com_error = pywintypes.com_error()
+        com_error.excepinfo = [None] * 5 + [-2147188160]
+        doc.presentation = MagicMock()
+        type(doc.presentation).SlideShowWindow = PropertyMock(side_effect=com_error)
 
-    # WHEN: Calling is_active
-    result = doc.is_active()
+        # WHEN: Calling is_active
+        with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
+                patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
+                    as mocked_trace_error_handler:
+            result = doc.is_active()
 
-    # THEN: It should return False
-    assert result is False
+        # THEN: It should return False and NOT log an exception
+        assert result is False
+        mocked_log.exception.assert_not_called()
+        mocked_trace_error_handler.assert_not_called()
 
+    def test_is_active_com_error_unknown(get_thumbnail_folder):
+        """
+        Test that is_active logs and traces unexpected COM errors and returns False.
+        """
+        # GIVEN: A PowerpointDocument that raises an unknown COM error from SlideShowWindow
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        doc.is_loaded = MagicMock(return_value=True)
+        com_error = pywintypes.com_error()
+        com_error.excepinfo = [None] * 6
+        doc.presentation = MagicMock()
+        type(doc.presentation).SlideShowWindow = PropertyMock(side_effect=com_error)
 
-def test_is_active_com_error_known(get_thumbnail_folder):
-    """
-    Test that is_active handles a known COM error (-2147188160) and returns False.
-    """
-    # GIVEN: A PowerpointDocument that raises a known COM error from SlideShowWindow
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    doc.is_loaded = MagicMock(return_value=True)
-    com_error = pywintypes.com_error()
-    com_error.excepinfo = [None] * 5 + [-2147188160]
-    doc.presentation = MagicMock()
-    type(doc.presentation).SlideShowWindow = PropertyMock(side_effect=com_error)
-
-    # WHEN: Calling is_active
-    with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
+        # WHEN: Calling is_active
+        with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
             patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
-                as mocked_trace_error_handler:
-        result = doc.is_active()
+                    as mocked_trace_error_handler:
+            result = doc.is_active()
 
-    # THEN: It should return False and NOT log an exception
-    assert result is False
-    mocked_log.exception.assert_not_called()
-    mocked_trace_error_handler.assert_not_called()
+        # THEN: It should return False, log the exception, and call the error handler
+        assert result is False
+        mocked_log.exception.assert_called_once()
+        mocked_trace_error_handler.assert_called_once()
 
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+    def test_stop_presentation_success(mocked_screen_list, get_thumbnail_folder):
+        """
+        Test that stop_presentation sets ShowType, exits the slideshow, and reloads presentation if ghost window was closed.
+        """
+        # GIVEN: A PowerPointDocument with a visible presentation and ghost window
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        mocked_presentation = MagicMock()
+        mocked_slide_show_settings = MagicMock()
+        mocked_slide_show_settings.ShowType = 2
+        mocked_slide_show_window = MagicMock()
+        mocked_slide_show_window.Left = 100
+        mocked_slide_show_window.Top = 150
+        mocked_slide_show_window.Width = 800
+        mocked_slide_show_window.Height = 600
+        mocked_slide_show_window.View = MagicMock()
+        doc.presentation = mocked_presentation
+        doc.presentation.SlideShowSettings = mocked_slide_show_settings
+        doc.presentation.SlideShowWindow = mocked_slide_show_window
+        mocked_dpi = 96
+        mocked_screen = mocked_screen_list.return_value.current
+        mocked_screen.raw_screen.logicalDotsPerInch.return_value = mocked_dpi
 
-def test_is_active_com_error_unknown(get_thumbnail_folder):
-    """
-    Test that is_active logs and traces unexpected COM errors and returns False.
-    """
-    # GIVEN: A PowerpointDocument that raises an unknown COM error from SlideShowWindow
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    doc.is_loaded = MagicMock(return_value=True)
-    com_error = pywintypes.com_error()
-    com_error.excepinfo = [None] * 6
-    doc.presentation = MagicMock()
-    type(doc.presentation).SlideShowWindow = PropertyMock(side_effect=com_error)
+        # WHEN: Calling stop_presentation
+        with patch.object(doc, 'close_powerpoint_ghost_window', return_value=True) as mocked_close_ghost, \
+            patch.object(doc, 'load_presentation') as mocked_load_presentation:
+                doc.stop_presentation()
 
-    # WHEN: Calling is_active
-    with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
-        patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') \
-                as mocked_trace_error_handler:
-        result = doc.is_active()
+        # THEN: View should be exited, and ghost window logic should trigger reload
+        assert mocked_slide_show_settings.ShowType == 4
+        mocked_slide_show_window.View.Exit.assert_called_once()
+        mocked_close_ghost.assert_called_once()
+        mocked_load_presentation.assert_called_once()
 
-    # THEN: It should return False, log the exception, and call the error handler
-    assert result is False
-    mocked_log.exception.assert_called_once()
-    mocked_trace_error_handler.assert_called_once()
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+    def test_stop_presentation_no_ghost_window(mocked_screen_list, get_thumbnail_folder):
+        """
+        Test that stop_presentation exits the slideshow without checking for ghost windows when ShowType != 2.
+        """
+        # GIVEN: A PowerPointDocument with ShowType not triggering ghost window logic
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        mocked_presentation = MagicMock()
+        mocked_slide_show_settings = MagicMock()
+        mocked_slide_show_settings.ShowType = 1
+        mocked_slide_show_window = MagicMock()
+        mocked_slide_show_window.View = MagicMock()
+        doc.presentation = mocked_presentation
+        doc.presentation.SlideShowSettings = mocked_slide_show_settings
+        doc.presentation.SlideShowWindow = mocked_slide_show_window
 
+        # WHEN: Calling stop_presentation without triggering ghost window logic
+        with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close, \
+            patch.object(doc, 'load_presentation') as mocked_reload:
+                doc.stop_presentation()
 
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_success(mocked_screen_list, get_thumbnail_folder):
-    """
-    Test that stop_presentation sets ShowType, exits the slideshow, and reloads presentation if ghost window was closed.
-    """
-    # GIVEN: A PowerPointDocument with a visible presentation and ghost window
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    mocked_presentation = MagicMock()
-    mocked_slide_show_settings = MagicMock()
-    mocked_slide_show_settings.ShowType = 2
-    mocked_slide_show_window = MagicMock()
-    mocked_slide_show_window.Left = 100
-    mocked_slide_show_window.Top = 150
-    mocked_slide_show_window.Width = 800
-    mocked_slide_show_window.Height = 600
-    mocked_slide_show_window.View = MagicMock()
-    doc.presentation = mocked_presentation
-    doc.presentation.SlideShowSettings = mocked_slide_show_settings
-    doc.presentation.SlideShowWindow = mocked_slide_show_window
-    mocked_dpi = 96
-    mocked_screen = mocked_screen_list.return_value.current
-    mocked_screen.raw_screen.logicalDotsPerInch.return_value = mocked_dpi
+        # THEN: The slideshow should exit, but ghost window cleanup and reload should not be triggered
+        assert mocked_slide_show_settings.ShowType == 4
+        mocked_slide_show_window.View.Exit.assert_called_once()
+        mocked_close.assert_not_called()
+        mocked_reload.assert_not_called()
 
-    # WHEN: Calling stop_presentation
-    with patch.object(doc, 'close_powerpoint_ghost_window', return_value=True) as mocked_close_ghost, \
-        patch.object(doc, 'load_presentation') as mocked_load_presentation:
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+    def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, get_thumbnail_folder):
+        """
+        Test that load_presentation is NOT called if the ghost window exists but is not closed successfully.
+        """
+        # GIVEN: A PowerPointDocument with ShowType == 2 and a defined SlideShowWindow
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        mocked_presentation = MagicMock()
+        mocked_slide_show_settings = MagicMock()
+        mocked_slide_show_settings.ShowType = 2
+        mocked_slide_show_window = MagicMock()
+        mocked_slide_show_window.Left = 0
+        mocked_slide_show_window.Top = 0
+        mocked_slide_show_window.Width = 100
+        mocked_slide_show_window.Height = 100
+        mocked_slide_show_window.View = MagicMock()
+        doc.presentation = mocked_presentation
+        doc.presentation.SlideShowSettings = mocked_slide_show_settings
+        doc.presentation.SlideShowWindow = mocked_slide_show_window
+        mocked_dpi = 96
+        mocked_screen = mocked_screen_list.return_value.current
+        mocked_screen.raw_screen.logicalDotsPerInch.return_value = mocked_dpi
+
+        # WHEN: Calling stop_presentation and ghost window is not closed
+        with patch.object(doc, 'close_powerpoint_ghost_window', return_value=False) as mocked_close, \
+            patch.object(doc, 'load_presentation') as mocked_reload:
+                doc.stop_presentation()
+
+        # THEN: Ghost window should be checked, but load_presentation should not be triggered
+        mocked_slide_show_window.View.Exit.assert_called_once()
+        mocked_close.assert_called_once()
+        mocked_reload.assert_not_called()
+
+    def test_stop_presentation_exception_handling(get_thumbnail_folder):
+        """
+        Test that stop_presentation handles exceptions and logs the error correctly.
+        """
+        # GIVEN: A PowerPointDocument with a SlideShowWindow that raises AttributeError
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        com_error = pywintypes.com_error()
+        doc.presentation = MagicMock()
+        type(doc.presentation).SlideShowWindow = PropertyMock(side_effect=com_error)
+
+        # WHEN: Calling stop_presentation and encountering an exception
+        with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
+            patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace, \
+            patch.object(doc, 'show_error_msg') as mocked_error:
             doc.stop_presentation()
 
-    # THEN: View should be exited, and ghost window logic should trigger reload
-    assert mocked_slide_show_settings.ShowType == 4
-    mocked_slide_show_window.View.Exit.assert_called_once()
-    mocked_close_ghost.assert_called_once()
-    mocked_load_presentation.assert_called_once()
+        # THEN: The error should be logged, traced, and the user should be notified
+        mocked_log.exception.assert_called_once_with('Caught exception while in stop_presentation')
+        mocked_trace.assert_called_once_with(mocked_log)
+        mocked_error.assert_called_once()
 
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
+    def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_list,
+                                                get_thumbnail_folder):
+        """
+        Test that close_presentation closes the presentation and handles ghost window detection when ShowType is 2.
+        """
+        # GIVEN: A presentation with ShowType 2 (indicating ghost window logic)
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        mocked_presentation = MagicMock()
+        mocked_slide_show_settings = MagicMock()
+        mocked_slide_show_settings.ShowType = 2
+        mocked_slide_show_window = MagicMock()
+        mocked_slide_show_window.Left = 100
+        mocked_slide_show_window.Top = 100
+        mocked_slide_show_window.Width = 800
+        mocked_slide_show_window.Height = 600
+        doc.presentation = mocked_presentation
+        mocked_presentation.SlideShowSettings = mocked_slide_show_settings
+        mocked_presentation.SlideShowWindow = mocked_slide_show_window
+        mocked_screen = MagicMock()
+        mocked_screen.raw_screen.logicalDotsPerInch.return_value = 96
+        mocked_screen_list.return_value.current = mocked_screen
+        mocked_controller = MagicMock()
+        doc.controller = mocked_controller
+        mocked_registry_instance = MagicMock()
+        mocked_registry.return_value = mocked_registry_instance
+        mocked_main_window = MagicMock()
+        mocked_registry_instance.get.return_value = mocked_main_window
+        mocked_screen_list.return_value.__len__.return_value = 2
 
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_no_ghost_window(mocked_screen_list, get_thumbnail_folder):
-    """
-    Test that stop_presentation exits the slideshow without checking for ghost windows when ShowType != 2.
-    """
-    # GIVEN: A PowerPointDocument with ShowType not triggering ghost window logic
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    mocked_presentation = MagicMock()
-    mocked_slide_show_settings = MagicMock()
-    mocked_slide_show_settings.ShowType = 1
-    mocked_slide_show_window = MagicMock()
-    mocked_slide_show_window.View = MagicMock()
-    doc.presentation = mocked_presentation
-    doc.presentation.SlideShowSettings = mocked_slide_show_settings
-    doc.presentation.SlideShowWindow = mocked_slide_show_window
-
-    # WHEN: Calling stop_presentation without triggering ghost window logic
-    with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close, \
-        patch.object(doc, 'load_presentation') as mocked_reload:
-            doc.stop_presentation()
-
-    # THEN: The slideshow should exit, but ghost window cleanup and reload should not be triggered
-    assert mocked_slide_show_settings.ShowType == 4
-    mocked_slide_show_window.View.Exit.assert_called_once()
-    mocked_close.assert_not_called()
-    mocked_reload.assert_not_called()
-
-
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, get_thumbnail_folder):
-    """
-    Test that load_presentation is NOT called if the ghost window exists but is not closed successfully.
-    """
-    # GIVEN: A PowerPointDocument with ShowType == 2 and a defined SlideShowWindow
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    mocked_presentation = MagicMock()
-    mocked_slide_show_settings = MagicMock()
-    mocked_slide_show_settings.ShowType = 2
-    mocked_slide_show_window = MagicMock()
-    mocked_slide_show_window.Left = 0
-    mocked_slide_show_window.Top = 0
-    mocked_slide_show_window.Width = 100
-    mocked_slide_show_window.Height = 100
-    mocked_slide_show_window.View = MagicMock()
-    doc.presentation = mocked_presentation
-    doc.presentation.SlideShowSettings = mocked_slide_show_settings
-    doc.presentation.SlideShowWindow = mocked_slide_show_window
-    mocked_dpi = 96
-    mocked_screen = mocked_screen_list.return_value.current
-    mocked_screen.raw_screen.logicalDotsPerInch.return_value = mocked_dpi
-
-    # WHEN: Calling stop_presentation and ghost window is not closed
-    with patch.object(doc, 'close_powerpoint_ghost_window', return_value=False) as mocked_close, \
-        patch.object(doc, 'load_presentation') as mocked_reload:
-            doc.stop_presentation()
-
-    # THEN: Ghost window should be checked, but load_presentation should not be triggered
-    mocked_slide_show_window.View.Exit.assert_called_once()
-    mocked_close.assert_called_once()
-    mocked_reload.assert_not_called()
-
-
-def test_stop_presentation_exception_handling(get_thumbnail_folder):
-    """
-    Test that stop_presentation handles exceptions and logs the error correctly.
-    """
-    # GIVEN: A PowerPointDocument with a SlideShowWindow that raises AttributeError
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    com_error = pywintypes.com_error()
-    doc.presentation = MagicMock()
-    type(doc.presentation).SlideShowWindow = PropertyMock(side_effect=com_error)
-
-    # WHEN: Calling stop_presentation and encountering an exception
-    with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
-        patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace, \
-        patch.object(doc, 'show_error_msg') as mocked_error:
-        doc.stop_presentation()
-
-    # THEN: The error should be logged, traced, and the user should be notified
-    mocked_log.exception.assert_called_once_with('Caught exception while in stop_presentation')
-    mocked_trace.assert_called_once_with(mocked_log)
-    mocked_error.assert_called_once()
-
-
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
-def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_list,
-                                              get_thumbnail_folder):
-    """
-    Test that close_presentation closes the presentation and handles ghost window detection when ShowType is 2.
-    """
-    # GIVEN: A presentation with ShowType 2 (indicating ghost window logic)
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    mocked_presentation = MagicMock()
-    mocked_slide_show_settings = MagicMock()
-    mocked_slide_show_settings.ShowType = 2
-    mocked_slide_show_window = MagicMock()
-    mocked_slide_show_window.Left = 100
-    mocked_slide_show_window.Top = 100
-    mocked_slide_show_window.Width = 800
-    mocked_slide_show_window.Height = 600
-    doc.presentation = mocked_presentation
-    mocked_presentation.SlideShowSettings = mocked_slide_show_settings
-    mocked_presentation.SlideShowWindow = mocked_slide_show_window
-    mocked_screen = MagicMock()
-    mocked_screen.raw_screen.logicalDotsPerInch.return_value = 96
-    mocked_screen_list.return_value.current = mocked_screen
-    mocked_controller = MagicMock()
-    doc.controller = mocked_controller
-    mocked_registry_instance = MagicMock()
-    mocked_registry.return_value = mocked_registry_instance
-    mocked_main_window = MagicMock()
-    mocked_registry_instance.get.return_value = mocked_main_window
-    mocked_screen_list.return_value.__len__.return_value = 2
-
-    # WHEN: Calling close_presentation
-    with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close_ghost:
-        doc.close_presentation()
-
-    # THEN: The presentation is closed and ghost window handling is called
-    mocked_presentation.Close.assert_called_once()
-    mocked_close_ghost.assert_called_once()
-    assert doc.presentation is None
-    mocked_controller.remove_doc.assert_called_once_with(doc)
-    mocked_main_window.activateWindow.assert_called_once()
-
-
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
-def test_close_presentation_without_ghost_window(mocked_registry, mocked_screen_list,
-                                                 get_thumbnail_folder):
-    """
-    Test that close_presentation closes the presentation when ShowType is not 2, without calling ghost window handling.
-    """
-    # GIVEN: A presentation with ShowType other than 2
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    mocked_presentation = MagicMock()
-    mocked_slide_show_settings = MagicMock()
-    mocked_slide_show_settings.ShowType = 1
-    mocked_presentation.SlideShowSettings = mocked_slide_show_settings
-    doc.presentation = mocked_presentation
-    mocked_controller = MagicMock()
-    doc.controller = mocked_controller
-    mocked_registry_instance = MagicMock()
-    mocked_registry.return_value = mocked_registry_instance
-    mocked_main_window = MagicMock()
-    mocked_registry_instance.get.return_value = mocked_main_window
-    mocked_screen_list.return_value.__len__.return_value = 2
-
-    # WHEN: Calling close_presentation
-    with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close_ghost:
-        doc.close_presentation()
-
-    # THEN: Presentation is closed but ghost window handler is not called
-    mocked_presentation.Close.assert_called_once()
-    mocked_close_ghost.assert_not_called()
-    assert doc.presentation is None
-    mocked_controller.remove_doc.assert_called_once_with(doc)
-    mocked_main_window.activateWindow.assert_called_once()
-
-
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
-def test_close_presentation_with_exception(mocked_registry, mocked_screen_list,
-                                           get_thumbnail_folder):
-    """
-    Test that close_presentation logs and handles an exception during presentation closing.
-    """
-    # GIVEN: A presentation that raises an exception during close
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    mocked_presentation = MagicMock()
-    mocked_presentation.SlideShowSettings.ShowType = 2
-    mocked_presentation.Close.side_effect = AttributeError("Close failure")
-    mocked_presentation.SlideShowWindow = MagicMock()
-    doc.presentation = mocked_presentation
-    mocked_controller = MagicMock()
-    doc.controller = mocked_controller
-    mocked_registry_instance = MagicMock()
-    mocked_registry.return_value = mocked_registry_instance
-    mocked_registry_instance.get.return_value = MagicMock()
-    mocked_screen_list.return_value.__len__.return_value = 2
-
-    # WHEN: Calling close_presentation and expecting exception to be handled
-    with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
-        patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace:
+        # WHEN: Calling close_presentation
+        with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close_ghost:
             doc.close_presentation()
 
-    # THEN: Exception should be logged, and cleanup still performed
-    mocked_log.exception.assert_called_once_with('Caught exception while closing powerpoint presentation')
-    mocked_trace.assert_called_once_with(mocked_log)
-    assert doc.presentation is None
-    mocked_controller.remove_doc.assert_called_once_with(doc)
+        # THEN: The presentation is closed and ghost window handling is called
+        mocked_presentation.Close.assert_called_once()
+        mocked_close_ghost.assert_called_once()
+        assert doc.presentation is None
+        mocked_controller.remove_doc.assert_called_once_with(doc)
+        mocked_main_window.activateWindow.assert_called_once()
 
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
+    def test_close_presentation_without_ghost_window(mocked_registry, mocked_screen_list,
+                                                    get_thumbnail_folder):
+        """
+        Test that close_presentation closes the presentation when ShowType is not 2, without calling ghost window handling.
+        """
+        # GIVEN: A presentation with ShowType other than 2
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        mocked_presentation = MagicMock()
+        mocked_slide_show_settings = MagicMock()
+        mocked_slide_show_settings.ShowType = 1
+        mocked_presentation.SlideShowSettings = mocked_slide_show_settings
+        doc.presentation = mocked_presentation
+        mocked_controller = MagicMock()
+        doc.controller = mocked_controller
+        mocked_registry_instance = MagicMock()
+        mocked_registry.return_value = mocked_registry_instance
+        mocked_main_window = MagicMock()
+        mocked_registry_instance.get.return_value = mocked_main_window
+        mocked_screen_list.return_value.__len__.return_value = 2
 
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
-def test_close_presentation_no_presentation(mocked_registry, mocked_screen_list,
+        # WHEN: Calling close_presentation
+        with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close_ghost:
+            doc.close_presentation()
+
+        # THEN: Presentation is closed but ghost window handler is not called
+        mocked_presentation.Close.assert_called_once()
+        mocked_close_ghost.assert_not_called()
+        assert doc.presentation is None
+        mocked_controller.remove_doc.assert_called_once_with(doc)
+        mocked_main_window.activateWindow.assert_called_once()
+
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
+    def test_close_presentation_with_exception(mocked_registry, mocked_screen_list,
                                             get_thumbnail_folder):
-    """
-    Test that close_presentation skips closing logic if no presentation is loaded.
-    """
-    # GIVEN: A document with no active presentation
-    doc = PowerpointDocument(MagicMock(), MagicMock())
-    doc.presentation = None
-    doc.controller = MagicMock()
-    mocked_registry_instance = MagicMock()
-    mocked_registry.return_value = mocked_registry_instance
-    mocked_registry_instance.get.return_value = MagicMock()
-    mocked_screen_list.return_value.__len__.return_value = 2
+        """
+        Test that close_presentation logs and handles an exception during presentation closing.
+        """
+        # GIVEN: A presentation that raises an exception during close
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        mocked_presentation = MagicMock()
+        mocked_presentation.SlideShowSettings.ShowType = 2
+        mocked_presentation.Close.side_effect = AttributeError("Close failure")
+        mocked_presentation.SlideShowWindow = MagicMock()
+        doc.presentation = mocked_presentation
+        mocked_controller = MagicMock()
+        doc.controller = mocked_controller
+        mocked_registry_instance = MagicMock()
+        mocked_registry.return_value = mocked_registry_instance
+        mocked_registry_instance.get.return_value = MagicMock()
+        mocked_screen_list.return_value.__len__.return_value = 2
 
-    # WHEN: Calling close_presentation
-    with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log:
-        doc.close_presentation()
+        # WHEN: Calling close_presentation and expecting exception to be handled
+        with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
+            patch('openlp.plugins.presentations.lib.powerpointcontroller.trace_error_handler') as mocked_trace:
+                doc.close_presentation()
 
-    # THEN: Nothing is closed, but cleanup proceeds
-    doc.controller.remove_doc.assert_called_once_with(doc)
-    mocked_log.debug.assert_called_once_with('close_presentation')
+        # THEN: Exception should be logged, and cleanup still performed
+        mocked_log.exception.assert_called_once_with('Caught exception while closing powerpoint presentation')
+        mocked_trace.assert_called_once_with(mocked_log)
+        assert doc.presentation is None
+        mocked_controller.remove_doc.assert_called_once_with(doc)
 
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+    @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
+    def test_close_presentation_no_presentation(mocked_registry, mocked_screen_list,
+                                                get_thumbnail_folder):
+        """
+        Test that close_presentation skips closing logic if no presentation is loaded.
+        """
+        # GIVEN: A document with no active presentation
+        doc = PowerpointDocument(MagicMock(), MagicMock())
+        doc.presentation = None
+        doc.controller = MagicMock()
+        mocked_registry_instance = MagicMock()
+        mocked_registry.return_value = mocked_registry_instance
+        mocked_registry_instance.get.return_value = MagicMock()
+        mocked_screen_list.return_value.__len__.return_value = 2
 
-if is_win():
+        # WHEN: Calling close_presentation
+        with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log:
+            doc.close_presentation()
+
+        # THEN: Nothing is closed, but cleanup proceeds
+        doc.controller.remove_doc.assert_called_once_with(doc)
+        mocked_log.debug.assert_called_once_with('close_presentation')
+
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
