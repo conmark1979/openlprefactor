@@ -402,7 +402,8 @@ class PowerpointDocument(PresentationDocument):
                     # it causes an exception that is ignored here
                     pass
                 # Move PowerPoint window slightly so caption and border are outside the geometry used by OpenLP
-                self.adjust_powerpoint_window_position(ppt_window, self.presentation_hwnd)
+                if not is_fullscreen:
+                    self.adjust_powerpoint_window_position(ppt_window, self.presentation_hwnd)
                 # It is a known bug that BringWindowToTop and SetForegroundWindow don't work properly in some cases.
                 # A wildly accepted workarount is pressing a key bevor calling the API,
                 # but even that does not guaranty success. Here BringWindowToTop is used without any workarounds

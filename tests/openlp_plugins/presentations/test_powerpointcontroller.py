@@ -653,8 +653,7 @@ if is_win():
         mocked_screen.display_geometry = mocked_geometry
 
         # WHEN: Calling start_presentation
-        with patch.object(doc, 'modify_powerpoint_display_monitor') as mocked_modify_powerpoint_display_monitor, \
-                patch.object(doc, 'adjust_powerpoint_window_position') as mocked_adjust_pos:
+        with patch.object(doc, 'modify_powerpoint_display_monitor') as mocked_modify_powerpoint_display_monitor:
             doc.start_presentation()
 
         # THEN: The slideshow should start, and COM and Setting modifications should be handled correctly
@@ -665,7 +664,6 @@ if is_win():
                'mocked_modify_powerpoint_display_monitor should be called twice'
         mocked_main_window.activateWindow.assert_called_once(), 'activateWindow should be called once'
         mocked_win32gui.EnumWindows.assert_called_once()
-        mocked_adjust_pos.assert_called()
         mocked_win32gui.BringWindowToTop.assert_called()
 
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
@@ -834,14 +832,12 @@ if is_win():
 
         # WHEN: Calling start_presentation with BringWindowToTop failure
         with patch.object(doc, 'modify_powerpoint_display_monitor') as mocked_modify, \
-                patch.object(doc, 'adjust_powerpoint_window_position') as mocked_adjust_position, \
                 patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log:
             doc.start_presentation()
 
         # THEN: BringWindowToTop error is caught and logged
         mocked_win32gui.EnumWindows.assert_called()
         mocked_log.exception.assert_called()
-        mocked_adjust_position.assert_called()
         mocked_modify.call_count == 2, 'mocked_modify should be called twice'
         mocked_main_window.activateWindow.assert_called_once()
 
