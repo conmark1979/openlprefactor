@@ -33,6 +33,7 @@ sys.modules['PySide6.QtWebEngineCore'] = MagicMock()
 from openlp.core.app import parse_options, backup_if_version_changed, main as app_main, setup_portable_settings
 from openlp.core.common.platform import is_win
 from openlp.core.common.settings import Settings
+from openlp.core.ui.style import UiThemes
 
 
 @pytest.fixture
@@ -321,9 +322,11 @@ def test_backup_on_upgrade(mocked_question, mocked_get_version, qapp, settings):
 @patch('openlp.core.app.set_up_web_engine_cache')
 @patch('openlp.core.app.set_up_logging')
 @patch('openlp.core.app.check_for_variant_migration')
-def test_main(mock_chk_var_migr: MagicMock, mock_logging: MagicMock, mock_web_cache: MagicMock, mock_backup: MagicMock,
-              mock_sys: MagicMock, mock_openlp: MagicMock, mock_ftlang_form: MagicMock, mocked_qapp: MagicMock,
-              app_main_env: None):
+@patch('openlp.core.app.is_ui_theme')
+@patch('openlp.core.app.is_ui_theme_dark')
+def test_main(mock_is_ui_theme_dark: MagicMock, mock_is_ui_theme: MagicMock, mock_chk_var_migr: MagicMock,
+              mock_logging: MagicMock, mock_web_cache: MagicMock, mock_backup: MagicMock, mock_sys: MagicMock,
+              mock_openlp: MagicMock, mock_ftlang_form: MagicMock, mocked_qapp: MagicMock, app_main_env: None):
     """
     Test the main method performs primary actions
     """
@@ -336,6 +339,8 @@ def test_main(mock_chk_var_migr: MagicMock, mock_logging: MagicMock, mock_web_ca
     mock_ftlang_form_exec = MagicMock()
     mock_ftlang_form_exec.return_value = True
     mock_ftlang_form.return_value = mock_ftlang_form_exec
+    mock_is_ui_theme.return_value = UiThemes.DefaultLight
+    mock_is_ui_theme_dark.return_value = False
 
     # WHEN: the main method is run
     app_main()
