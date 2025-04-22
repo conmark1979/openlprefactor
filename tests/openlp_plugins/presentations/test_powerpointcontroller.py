@@ -569,7 +569,7 @@ if is_win():
         doc = PowerpointDocument(MagicMock(), MagicMock())
         mocked_presentation = MagicMock()
         mocked_presentation.SlideShowSettings.ShowType = 2
-        mocked_presentation.Close.side_effect = AttributeError("Close failure")
+        mocked_presentation.Close.side_effect = AttributeError('Close failure')
         mocked_presentation.SlideShowWindow = MagicMock()
         doc.presentation = mocked_presentation
         mocked_controller = MagicMock()
@@ -677,7 +677,7 @@ if is_win():
         # GIVEN: A PowerPointDocument instance with failing SlideShowSettings.Run()
         doc = PowerpointDocument(MagicMock(), MagicMock())
         mocked_slide_show_settings = MagicMock()
-        mocked_slide_show_settings.Run.side_effect = AttributeError("Mocked failure")
+        mocked_slide_show_settings.Run.side_effect = AttributeError('Mocked failure')
         mocked_presentation = MagicMock()
         mocked_presentation.SlideShowSettings = mocked_slide_show_settings
         doc.presentation = mocked_presentation
@@ -828,7 +828,7 @@ if is_win():
         mocked_screen = mocked_screen_list.return_value.current
         mocked_screen.custom_geometry = None
         mocked_screen.display_geometry = mocked_geometry
-        mocked_win32gui.BringWindowToTop.side_effect = Exception("win32gui exception")
+        mocked_win32gui.BringWindowToTop.side_effect = Exception('win32gui exception')
 
         # WHEN: Calling start_presentation with BringWindowToTop failure
         with patch.object(doc, 'modify_powerpoint_display_monitor') as mocked_modify, \
@@ -937,7 +937,7 @@ if is_win():
         doc.presentation_hwnd = hwnd
         doc._window_enum_callback = MagicMock()
         mocked_win32gui.EnumWindows.side_effect = lambda callback, _: setattr(doc, 'presentation_hwnd', hwnd)
-        mocked_ctypes.windll.user32.PostMessageW.side_effect = Exception("Simulated error")
+        mocked_ctypes.windll.user32.PostMessageW.side_effect = Exception('Simulated error')
 
         # WHEN: Calling close_powerpoint_ghost_window
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
@@ -967,13 +967,13 @@ if is_win():
         qt_tuple = (0, 0, 1920, 1080)
         hMonitor = MagicMock()
         mocked_win32api.EnumDisplayMonitors.return_value = [(hMonitor, None, qt_tuple)]
-        mocked_win32api.GetMonitorInfo.return_value = {"Device": r"\\.\DISPLAY2"}
+        mocked_win32api.GetMonitorInfo.return_value = {'Device': r'\\.\DISPLAY2'}
 
         # WHEN: Calling get_win_display_name_by_geometry
         device_name = doc.get_win_display_name_by_geometry(mocked_geometry)
 
         # THEN: The correct device name should be returned
-        assert device_name == r"\\.\DISPLAY2"
+        assert device_name == r'\\.\DISPLAY2'
         mocked_win32api.GetMonitorInfo.assert_called_once_with(hMonitor)
 
     @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
@@ -1007,7 +1007,7 @@ if is_win():
         # GIVEN: A PowerPointDocument instance and mocked EnumDisplayMonitors that raises exception
         doc = PowerpointDocument(MagicMock(), MagicMock())
         mocked_geometry = MagicMock()
-        mocked_win32api.EnumDisplayMonitors.side_effect = RuntimeError("Mocked error")
+        mocked_win32api.EnumDisplayMonitors.side_effect = RuntimeError('Mocked error')
 
         # WHEN: Calling get_win_display_name_by_geometry
         with patch('openlp.plugins.presentations.lib.powerpointcontroller.log') as mocked_log, \
@@ -1302,7 +1302,7 @@ if is_win():
         Test that _window_enum_callback finds a window even if the title doesn't contain the file name
         when search_presentation_window is False.
         """
-        # GIVEN: Window matches size/position/title starts with "PowerPoint" but not the file name
+        # GIVEN: Window matches size/position/title starts with 'PowerPoint' but not the file name
         doc = PowerpointDocument(MagicMock(), MagicMock())
         doc.file_path = MagicMock()
         doc.file_path.stem = 'OtherPresentation'

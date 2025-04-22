@@ -456,7 +456,7 @@ class PowerpointDocument(PresentationDocument):
                 for hMonitor, hdcMonitor, win_rect in win32api.EnumDisplayMonitors():
                     if qt_tuple == win_rect:
                         info = win32api.GetMonitorInfo(hMonitor)
-                        return info["Device"]
+                        return info['Device']
             except Exception:
                 log.warning('Caught exception while in get_win_display_name_by_geometry')
                 trace_error_handler(log)
