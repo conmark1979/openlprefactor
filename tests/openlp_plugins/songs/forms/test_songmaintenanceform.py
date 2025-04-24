@@ -624,19 +624,19 @@ def test_merge_authors(request, registry: Registry, settings: Settings, temp_fol
     mock_init_on_load.assert_any_call(force_song_detail_recalculation=True)
 
 
-@patch("openlp.plugins.songs.forms.songmaintenanceform.critical_error_message_box")
-@patch("openlp.plugins.songs.forms.songmaintenanceform.translate")
+@patch('openlp.plugins.songs.forms.songmaintenanceform.critical_error_message_box')
+@patch('openlp.plugins.songs.forms.songmaintenanceform.translate')
 def test_on_edit_author_button_clicked_new_author(mock_translate, mock_critical_error, maintenance_form):
     """
     Test the on_edit_author_button_clicked method without any conflict
     """
     # Given: A mock author and setup for editing
-    mock_translate.return_value = "Translated message"
+    mock_translate.return_value = 'Translated message'
     author = MagicMock()
     author.id = 1
-    author.first_name = "John"
-    author.last_name = "Doe"
-    author.display_name = "John Doe"
+    author.first_name = 'John'
+    author.last_name = 'Doe'
+    author.display_name = 'John Doe'
     author.songs = [MagicMock(init_on_load=MagicMock())]
     maintenance_form.authors_list_widget = MagicMock()
     maintenance_form._get_current_item_id = MagicMock(return_value=1)
@@ -645,16 +645,16 @@ def test_on_edit_author_button_clicked_new_author(mock_translate, mock_critical_
     maintenance_form.author_form.first_name_edit = MagicMock()
     maintenance_form.author_form.last_name_edit = MagicMock()
     maintenance_form.author_form.display_edit = MagicMock()
-    maintenance_form.author_form.first_name_edit.text.return_value = "Johnny"
-    maintenance_form.author_form.last_name_edit.text.return_value = "Doestar"
-    maintenance_form.author_form.display_edit.text.return_value = "Johnny Doestar"
+    maintenance_form.author_form.first_name_edit.text.return_value = 'Johnny'
+    maintenance_form.author_form.last_name_edit.text.return_value = 'Doestar'
+    maintenance_form.author_form.display_edit.text.return_value = 'Johnny Doestar'
     maintenance_form.author_form.exec = MagicMock(return_value=QtWidgets.QDialog.Accepted)
     maintenance_form.check_author_exists = MagicMock(return_value=True)
     maintenance_form.manager.save_object = MagicMock(return_value=True)
     maintenance_form.reset_authors = MagicMock()
     maintenance_form.from_song_edit = False
 
-    with patch("openlp.plugins.songs.forms.songmaintenanceform.Registry") as mock_registry:
+    with patch('openlp.plugins.songs.forms.songmaintenanceform.Registry') as mock_registry:
         registry_instance = mock_registry.return_value
         registry_instance.execute = MagicMock()
 
@@ -662,17 +662,17 @@ def test_on_edit_author_button_clicked_new_author(mock_translate, mock_critical_
         maintenance_form.on_edit_author_button_clicked()
 
     # Then: The author is updated and saved, and related functions are called
-    assert author.first_name == "Johnny"
-    assert author.last_name == "Doestar"
-    assert author.display_name == "Johnny Doestar"
+    assert author.first_name == 'Johnny'
+    assert author.last_name == 'Doestar'
+    assert author.display_name == 'Johnny Doestar'
     maintenance_form.manager.save_object.assert_called_once_with(author)
     maintenance_form.reset_authors.assert_called_once()
-    registry_instance.execute.assert_called_once_with("songs_load_list")
+    registry_instance.execute.assert_called_once_with('songs_load_list')
     author.songs[0].init_on_load.assert_called_once_with(force_song_detail_recalculation=True)
 
 
-@patch("openlp.plugins.songs.forms.songmaintenanceform.critical_error_message_box")
-@patch("openlp.plugins.songs.forms.songmaintenanceform.translate")
+@patch('openlp.plugins.songs.forms.songmaintenanceform.critical_error_message_box')
+@patch('openlp.plugins.songs.forms.songmaintenanceform.translate')
 def test_on_edit_author_button_clicked_author_exists_and_merge(mock_translate, mock_critical_error, maintenance_form):
     """
     Test the on_edit_author_button_clicked method when the author exists and the user chooses to merge
@@ -681,15 +681,15 @@ def test_on_edit_author_button_clicked_author_exists_and_merge(mock_translate, m
     mock_translate.side_effect = lambda *args, **kwargs: args[-1]
     author = MagicMock()
     author.id = 1
-    author.first_name = "John"
-    author.last_name = "Doe"
-    author.display_name = "John Doe"
+    author.first_name = 'John'
+    author.last_name = 'Doe'
+    author.display_name = 'John Doe'
     maintenance_form.authors_list_widget = MagicMock()
     maintenance_form._get_current_item_id = MagicMock(return_value=1)
     maintenance_form.manager.get_object = MagicMock(return_value=author)
-    maintenance_form.author_form.first_name_edit = MagicMock(text=MagicMock(return_value="Johnny"))
-    maintenance_form.author_form.last_name_edit = MagicMock(text=MagicMock(return_value="Doestar"))
-    maintenance_form.author_form.display_edit = MagicMock(text=MagicMock(return_value="Johnny Doestar"))
+    maintenance_form.author_form.first_name_edit = MagicMock(text=MagicMock(return_value='Johnny'))
+    maintenance_form.author_form.last_name_edit = MagicMock(text=MagicMock(return_value='Doestar'))
+    maintenance_form.author_form.display_edit = MagicMock(text=MagicMock(return_value='Johnny Doestar'))
     maintenance_form.author_form.exec = MagicMock(return_value=QtWidgets.QDialog.Accepted)
     maintenance_form.check_author_exists = MagicMock(return_value=False)
     maintenance_form._merge_objects = MagicMock()
@@ -705,8 +705,8 @@ def test_on_edit_author_button_clicked_author_exists_and_merge(mock_translate, m
                                                             maintenance_form.reset_authors)
 
 
-@patch("openlp.plugins.songs.forms.songmaintenanceform.critical_error_message_box")
-@patch("openlp.plugins.songs.forms.songmaintenanceform.translate")
+@patch('openlp.plugins.songs.forms.songmaintenanceform.critical_error_message_box')
+@patch('openlp.plugins.songs.forms.songmaintenanceform.translate')
 def test_on_edit_author_button_clicked_author_exists_and_user_declines_merge(mock_translate, mock_critical_error,
                                                                              maintenance_form):
     """
@@ -716,15 +716,15 @@ def test_on_edit_author_button_clicked_author_exists_and_user_declines_merge(moc
     mock_translate.side_effect = lambda *args, **kwargs: args[-1]
     author = MagicMock()
     author.id = 1
-    author.first_name = "John"
-    author.last_name = "Doe"
-    author.display_name = "John Doe"
+    author.first_name = 'John'
+    author.last_name = 'Doe'
+    author.display_name = 'John Doe'
     maintenance_form.authors_list_widget = MagicMock()
     maintenance_form._get_current_item_id = MagicMock(return_value=1)
     maintenance_form.manager.get_object = MagicMock(return_value=author)
-    maintenance_form.author_form.first_name_edit = MagicMock(text=MagicMock(return_value="Johnny"))
-    maintenance_form.author_form.last_name_edit = MagicMock(text=MagicMock(return_value="Doestar"))
-    maintenance_form.author_form.display_edit = MagicMock(text=MagicMock(return_value="Johnny Doestar"))
+    maintenance_form.author_form.first_name_edit = MagicMock(text=MagicMock(return_value='Johnny'))
+    maintenance_form.author_form.last_name_edit = MagicMock(text=MagicMock(return_value='Doestar'))
+    maintenance_form.author_form.display_edit = MagicMock(text=MagicMock(return_value='Johnny Doestar'))
     maintenance_form.author_form.exec = MagicMock(return_value=QtWidgets.QDialog.Accepted)
     maintenance_form.check_author_exists = MagicMock(return_value=False)
     mock_critical_error.return_value = QtWidgets.QMessageBox.StandardButton.No
@@ -733,7 +733,7 @@ def test_on_edit_author_button_clicked_author_exists_and_user_declines_merge(moc
     maintenance_form.on_edit_author_button_clicked()
 
     # Then: The original author names are restored, and error is shown
-    assert author.first_name == "John"
-    assert author.last_name == "Doe"
-    assert author.display_name == "John Doe"
+    assert author.first_name == 'John'
+    assert author.last_name == 'Doe'
+    assert author.display_name == 'John Doe'
     mock_critical_error.assert_called()
