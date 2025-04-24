@@ -127,19 +127,13 @@ def test_display_results_song(media_item):
         mock_search_results = []
         mock_song = MagicMock()
         mock_song.id = 1
-        mock_song.title = 'My Song'
         mock_song.sort_key = 'My Song'
-        mock_song.authors = []
+        mock_song.song_detail = 'My Song (My Author)'
+        mock_song.temporary = False
         mock_song_temp = MagicMock()
         mock_song_temp.id = 2
-        mock_song_temp.title = 'My Temporary'
         mock_song_temp.sort_key = 'My Temporary'
-        mock_song_temp.authors = []
-        mock_author = MagicMock()
-        mock_author.display_name = 'My Author'
-        mock_song.authors.append(mock_author)
-        mock_song_temp.authors.append(mock_author)
-        mock_song.temporary = False
+        mock_song_temp.song_detail = 'My Temporary (Skipped)'
         mock_song_temp.temporary = True
         mock_search_results.append(mock_song)
         mock_search_results.append(mock_song_temp)
@@ -153,7 +147,7 @@ def test_display_results_song(media_item):
         # THEN: The current list view is cleared, the widget is created, and the relevant attributes set
         media_item.list_view.clear.assert_called_with()
         media_item.save_auto_select_id.assert_called_with()
-        MockedQListWidgetItem.assert_called_once_with('My Song (My Author)')
+        MockedQListWidgetItem.assert_called_once_with(mock_song.song_detail)
         mock_qlist_widget.setData.assert_called_once_with(QtCore.Qt.ItemDataRole.UserRole, mock_song.id)
         media_item.list_view.addItem.assert_called_once_with(mock_qlist_widget)
         media_item.list_view.setCurrentItem.assert_called_with(mock_qlist_widget)
