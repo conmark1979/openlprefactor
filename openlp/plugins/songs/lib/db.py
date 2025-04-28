@@ -327,11 +327,11 @@ class Song(Base):
 
         This avoids repeated computation during sorting and rendering.
         """
-        key = sort_key_cache.get(self.title)
-        if key is None:
-            key = get_natural_key(self.title)
-            sort_key_cache[self.title] = key
-        self.sort_key = key
+        sort_key = sort_key_cache.get(self.title)
+        if sort_key is None:
+            sort_key = get_natural_key(self.title)
+            sort_key_cache[self.title] = sort_key
+        self.sort_key = sort_key
 
         key = f'{self.id}-{self.last_modified}'
         song_detail = song_detail_cache.get(key)
