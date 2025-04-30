@@ -997,6 +997,7 @@ def test_close_powerpoint_ghost_window_postmessage_failure(mocked_win32gui, mock
     assert result is None
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
 def test_get_win_display_name_by_geometry_match(mocked_win32api, get_thumbnail_folder):
     """
@@ -1022,6 +1023,7 @@ def test_get_win_display_name_by_geometry_match(mocked_win32api, get_thumbnail_f
     mocked_win32api.GetMonitorInfo.assert_called_once_with(hMonitor)
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
 def test_get_win_display_name_by_geometry_no_match(mocked_win32api, get_thumbnail_folder):
     """
@@ -1046,6 +1048,7 @@ def test_get_win_display_name_by_geometry_no_match(mocked_win32api, get_thumbnai
     mocked_win32api.GetMonitorInfo.assert_not_called()
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
 def test_get_win_display_name_by_geometry_exception(mocked_win32api, get_thumbnail_folder):
     """
@@ -1179,6 +1182,7 @@ def test_modify_powerpoint_display_monitor_no_change(mocked_winreg, get_thumbnai
     assert original_value == 'current_value'
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_success_with_hwnd(mocked_screen_list, mocked_ctypes,
@@ -1224,6 +1228,7 @@ def test_adjust_position_success_with_hwnd(mocked_screen_list, mocked_ctypes,
     mocked_log.exception.assert_not_called()
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_border_calc_fails(mocked_screen_list, mocked_ctypes,
@@ -1256,6 +1261,7 @@ def test_adjust_position_border_calc_fails(mocked_screen_list, mocked_ctypes,
     assert ppt_window.Top is not None
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_no_hwnd(mocked_screen_list, get_thumbnail_folder):
     """
@@ -1285,6 +1291,7 @@ def test_adjust_position_no_hwnd(mocked_screen_list, get_thumbnail_folder):
     mocked_log.exception.assert_not_called()
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_attribute_error(mocked_screen_list, get_thumbnail_folder):
     """
@@ -1302,6 +1309,7 @@ def test_adjust_position_attribute_error(mocked_screen_list, get_thumbnail_folde
     mocked_log.exception.assert_called_once_with('AttributeError while in adjust_powerpoint_window_position')
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32con')
 def test_window_enum_callback_finds_presentation_window(mocked_win32con, mocked_win32gui,
@@ -1332,6 +1340,7 @@ def test_window_enum_callback_finds_presentation_window(mocked_win32con, mocked_
     assert result is False
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 def test_window_enum_callback_ignores_non_matching_title(mocked_win32gui, get_thumbnail_folder):
     """
@@ -1359,6 +1368,7 @@ def test_window_enum_callback_ignores_non_matching_title(mocked_win32gui, get_th
     assert result is True
 
 
+@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 def test_window_enum_callback_without_filename_check(mocked_win32gui, get_thumbnail_folder):
     """
