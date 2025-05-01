@@ -484,10 +484,10 @@ def test_display_results_song(media_item):
     """
     # GIVEN: Search results, plus a mocked QtListWidgetItem
     with patch('openlp.core.lib.QtWidgets.QListWidgetItem') as MockedQListWidgetItem:
-        mock_song = MagicMock(id=1, sort_key='My Song', song_detail='My Song (My Author)', temporary=False)
-        mock_song_temp = MagicMock(id=2, sort_key='My Temporary', song_detail='My Temporary (Skipped)',
-                                   temporary=True)
-        mock_search_results = [mock_song, mock_song_temp]
+        mocked_song = MagicMock(id=1, sort_key='My Song', song_detail='My Song (My Author)', temporary=False)
+        mocked_song_temp = MagicMock(id=2, sort_key='My Temporary', song_detail='My Temporary (Skipped)',
+                                     temporary=True)
+        mock_search_results = [mocked_song, mocked_song_temp]
         mocked_list_item = MagicMock()
         MockedQListWidgetItem.return_value = mocked_list_item
         media_item.auto_select_id = 1
@@ -498,8 +498,8 @@ def test_display_results_song(media_item):
         # THEN: The current list view is cleared, the widget is created, and the relevant attributes set
         media_item.list_view.clear.assert_called_with()
         media_item.save_auto_select_id.assert_called_with()
-        MockedQListWidgetItem.assert_called_once_with(mock_song.song_detail)
-        mocked_list_item.setData.assert_called_once_with(QtCore.Qt.ItemDataRole.UserRole, mock_song.id)
+        MockedQListWidgetItem.assert_called_once_with(mocked_song.song_detail)
+        mocked_list_item.setData.assert_called_once_with(QtCore.Qt.ItemDataRole.UserRole, mocked_song.id)
         media_item.list_view.addItem.assert_called_once_with(mocked_list_item)
         media_item.list_view.setCurrentItem.assert_called_with(mocked_list_item)
 
