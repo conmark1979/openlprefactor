@@ -37,7 +37,7 @@ if is_win():
 
 
 @pytest.fixture()
-def get_thumbnail_folder(settings):
+def presentation_setup(settings):
     gtf = patch('openlp.plugins.presentations.lib.powerpointcontroller.PresentationDocument._setup')
     yield gtf.start()
     gtf.stop()
@@ -57,7 +57,7 @@ def test_constructor(settings, mock_plugin):
     assert 'Powerpoint' == controller.name, 'The name of the presentation controller should be correct'
 
 
-def test_show_error_msg(get_thumbnail_folder):
+def test_show_error_msg(presentation_setup):
     """
     Test the PowerpointDocument.show_error_msg() method gets called on com exception
     """
@@ -80,7 +80,7 @@ def test_show_error_msg(get_thumbnail_folder):
                                                                  'present it.')
 
 
-def test_create_titles_and_notes(get_thumbnail_folder):
+def test_create_titles_and_notes(presentation_setup):
     """
     Test creating the titles from PowerPoint
     """
@@ -104,7 +104,7 @@ def test_create_titles_and_notes(get_thumbnail_folder):
     doc.save_titles_and_notes.assert_called_once_with(['SlideText', 'SlideText'], [' ', ' '])
 
 
-def test_create_titles_and_notes_with_no_slides(get_thumbnail_folder):
+def test_create_titles_and_notes_with_no_slides(presentation_setup):
     """
     Test creating the titles from PowerPoint when it returns no slides
     """
@@ -155,7 +155,7 @@ def test_get_text_from_shapes_with_no_shapes():
     assert result == '', 'result should be empty'
 
 
-def test_goto_slide(get_thumbnail_folder):
+def test_goto_slide(presentation_setup):
     """
     Test that goto_slide goes to next effect if the slide is already displayed
     """
@@ -177,7 +177,7 @@ def test_goto_slide(get_thumbnail_folder):
     assert doc.next_step.called is True, 'next_step() should have been called!'
 
 
-def test_blank_screen(get_thumbnail_folder):
+def test_blank_screen(presentation_setup):
     """
     Test that blank_screen works as expected
     """
@@ -198,7 +198,7 @@ def test_blank_screen(get_thumbnail_folder):
     assert doc.blank_click == 3, 'doc.blank_click should be 3 because of the PowerPoint version'
 
 
-def test_unblank_screen(get_thumbnail_folder):
+def test_unblank_screen(presentation_setup):
     """
     Test that unblank_screen works as expected
     """
@@ -256,7 +256,7 @@ def test_presentation_is_in_cloud(file_path, expected_is_in_cloud, expected_same
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_is_active_true(get_thumbnail_folder):
+def test_is_active_true(presentation_setup):
     """
     Test that is_active returns True when presentation and its slideshow window/view are all valid.
     """
@@ -275,7 +275,7 @@ def test_is_active_true(get_thumbnail_folder):
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_is_active_not_loaded(get_thumbnail_folder):
+def test_is_active_not_loaded(presentation_setup):
     """
     Test that is_active returns False when presentation is not loaded.
     """
@@ -291,7 +291,7 @@ def test_is_active_not_loaded(get_thumbnail_folder):
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_is_active_no_slideshow_window(get_thumbnail_folder):
+def test_is_active_no_slideshow_window(presentation_setup):
     """
     Test that is_active returns False when SlideShowWindow is None.
     """
@@ -309,7 +309,7 @@ def test_is_active_no_slideshow_window(get_thumbnail_folder):
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_is_active_no_view(get_thumbnail_folder):
+def test_is_active_no_view(presentation_setup):
     """
     Test that is_active returns False when SlideShowWindow.View is None.
     """
@@ -328,7 +328,7 @@ def test_is_active_no_view(get_thumbnail_folder):
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_is_active_com_error_known(get_thumbnail_folder):
+def test_is_active_com_error_known(presentation_setup):
     """
     Test that is_active handles a known COM error (-2147188160) and returns False.
     """
@@ -353,7 +353,7 @@ def test_is_active_com_error_known(get_thumbnail_folder):
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_is_active_com_error_unknown(get_thumbnail_folder):
+def test_is_active_com_error_unknown(presentation_setup):
     """
     Test that is_active logs and traces unexpected COM errors and returns False.
     """
@@ -379,7 +379,7 @@ def test_is_active_com_error_unknown(get_thumbnail_folder):
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_success(mocked_screen_list, get_thumbnail_folder):
+def test_stop_presentation_success(mocked_screen_list, presentation_setup):
     """
     Test that stop_presentation sets ShowType, exits the slideshow, and reloads presentation
     if ghost window was closed.
@@ -416,7 +416,7 @@ def test_stop_presentation_success(mocked_screen_list, get_thumbnail_folder):
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_no_ghost_window(mocked_screen_list, get_thumbnail_folder):
+def test_stop_presentation_no_ghost_window(mocked_screen_list, presentation_setup):
     """
     Test that stop_presentation exits the slideshow without checking for ghost windows when ShowType != 2.
     """
@@ -445,7 +445,7 @@ def test_stop_presentation_no_ghost_window(mocked_screen_list, get_thumbnail_fol
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, get_thumbnail_folder):
+def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, presentation_setup):
     """
     Test that load_presentation is NOT called if the ghost window exists but is not closed successfully.
     """
@@ -479,7 +479,7 @@ def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, get_thumb
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_stop_presentation_exception_handling(get_thumbnail_folder):
+def test_stop_presentation_exception_handling(presentation_setup):
     """
     Test that stop_presentation handles exceptions and logs the error correctly.
     """
@@ -505,7 +505,7 @@ def test_stop_presentation_exception_handling(get_thumbnail_folder):
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_list,
-                                              get_thumbnail_folder):
+                                              presentation_setup):
     """
     Test that close_presentation closes the presentation and handles ghost window detection when ShowType is 2.
     """
@@ -549,7 +549,7 @@ def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_lis
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_without_ghost_window(mocked_registry, mocked_screen_list,
-                                                 get_thumbnail_folder):
+                                                 presentation_setup):
     """
     Test that close_presentation closes the presentation when ShowType is not 2,
     without calling ghost window handling.
@@ -585,7 +585,7 @@ def test_close_presentation_without_ghost_window(mocked_registry, mocked_screen_
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_with_exception(mocked_registry, mocked_screen_list,
-                                           get_thumbnail_folder):
+                                           presentation_setup):
     """
     Test that close_presentation logs and handles an exception during presentation closing.
     """
@@ -619,7 +619,7 @@ def test_close_presentation_with_exception(mocked_registry, mocked_screen_list,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_no_presentation(mocked_registry, mocked_screen_list,
-                                            get_thumbnail_folder):
+                                            presentation_setup):
     """
     Test that close_presentation skips closing logic if no presentation is loaded.
     """
@@ -646,7 +646,7 @@ def test_close_presentation_no_presentation(mocked_registry, mocked_screen_list,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_start_presentation_success(mocked_registry, mocked_screen_list,
-                                    mocked_win32gui, get_thumbnail_folder):
+                                    mocked_win32gui, presentation_setup):
     """
     Test that start_presentation correctly initializes and starts the PowerPoint slideshow,
     and that modify_powerpoint_display_monitor and activateWindow are called correctly.
@@ -700,7 +700,7 @@ def test_start_presentation_success(mocked_registry, mocked_screen_list,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_start_presentation_failure(mocked_registry, mocked_screen_list,
-                                    mocked_win32gui, get_thumbnail_folder):
+                                    mocked_win32gui, presentation_setup):
     """
     Test that start_presentation handles exceptions correctly when an AttributeError or pywintypes.com_error occurs.
     """
@@ -743,7 +743,7 @@ def test_start_presentation_failure(mocked_registry, mocked_screen_list,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_start_presentation_non_fullscreen(mocked_registry, mocked_screen_list,
-                                           mocked_win32gui, get_thumbnail_folder):
+                                           mocked_win32gui, presentation_setup):
     """
     Test that start_presentation handles non-fullscreen mode correctly.
     """
@@ -790,7 +790,7 @@ def test_start_presentation_non_fullscreen(mocked_registry, mocked_screen_list,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_start_presentation_no_ppt_window(mocked_registry, mocked_screen_list,
-                                          mocked_win32gui, get_thumbnail_folder):
+                                          mocked_win32gui, presentation_setup):
     """
     Test that start_presentation skips window positioning logic if ppt_window is None.
     """
@@ -834,7 +834,7 @@ def test_start_presentation_no_ppt_window(mocked_registry, mocked_screen_list,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_start_presentation_bring_to_top_fails(mocked_registry, mocked_screen_list,
-                                               mocked_win32gui, get_thumbnail_folder):
+                                               mocked_win32gui, presentation_setup):
     """
     Test that exceptions during BringWindowToTop are logged.
     """
@@ -882,7 +882,7 @@ def test_start_presentation_bring_to_top_fails(mocked_registry, mocked_screen_li
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_start_presentation_single_screen(mocked_registry, mocked_screen_list,
-                                          get_thumbnail_folder):
+                                          presentation_setup):
     """
     Test that start_presentation does not activate window on a single screen setup.
     """
@@ -924,7 +924,7 @@ def test_start_presentation_single_screen(mocked_registry, mocked_screen_list,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 def test_close_powerpoint_ghost_window_success(mocked_ctypes, mocked_win32gui,
-                                               get_thumbnail_folder):
+                                               presentation_setup):
     """
     Test that close_powerpoint_ghost_window correctly closes a window identified by it's hwnd.
     """
@@ -947,7 +947,7 @@ def test_close_powerpoint_ghost_window_success(mocked_ctypes, mocked_win32gui,
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
-def test_close_powerpoint_ghost_window_no_ghost_window(mocked_win32gui, get_thumbnail_folder):
+def test_close_powerpoint_ghost_window_no_ghost_window(mocked_win32gui, presentation_setup):
     """
     Test that close_powerpoint_ghost_window does nothing if no ghost PowerPoint window is found.
     """
@@ -969,7 +969,7 @@ def test_close_powerpoint_ghost_window_no_ghost_window(mocked_win32gui, get_thum
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 def test_close_powerpoint_ghost_window_postmessage_failure(mocked_win32gui, mocked_ctypes,
-                                                           get_thumbnail_folder):
+                                                           presentation_setup):
     """
     Test that close_powerpoint_ghost_window a warning is logged
     if closing ghost PowerPoint window raises an exception.
@@ -999,7 +999,7 @@ def test_close_powerpoint_ghost_window_postmessage_failure(mocked_win32gui, mock
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
-def test_get_win_display_name_by_geometry_match(mocked_win32api, get_thumbnail_folder):
+def test_get_win_display_name_by_geometry_match(mocked_win32api, presentation_setup):
     """
     Test that get_win_display_name_by_geometry returns the correct device name when monitor geometry matches.
     """
@@ -1025,7 +1025,7 @@ def test_get_win_display_name_by_geometry_match(mocked_win32api, get_thumbnail_f
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
-def test_get_win_display_name_by_geometry_no_match(mocked_win32api, get_thumbnail_folder):
+def test_get_win_display_name_by_geometry_no_match(mocked_win32api, presentation_setup):
     """
     Test that get_win_display_name_by_geometry returns None when there is no geometry match.
     """
@@ -1050,7 +1050,7 @@ def test_get_win_display_name_by_geometry_no_match(mocked_win32api, get_thumbnai
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
-def test_get_win_display_name_by_geometry_exception(mocked_win32api, get_thumbnail_folder):
+def test_get_win_display_name_by_geometry_exception(mocked_win32api, presentation_setup):
     """
     Test that get_win_display_name_by_geometry handles exceptions and logs a warning.
     """
@@ -1072,7 +1072,7 @@ def test_get_win_display_name_by_geometry_exception(mocked_win32api, get_thumbna
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
-def test_modify_powerpoint_display_monitor_success(mocked_winreg, get_thumbnail_folder):
+def test_modify_powerpoint_display_monitor_success(mocked_winreg, presentation_setup):
     """
     Test that modify_powerpoint_display_monitor correctly updates the registry key and returns the original value.
     """
@@ -1096,7 +1096,7 @@ def test_modify_powerpoint_display_monitor_success(mocked_winreg, get_thumbnail_
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
-def test_modify_powerpoint_display_monitor_failure(mocked_winreg, get_thumbnail_folder):
+def test_modify_powerpoint_display_monitor_failure(mocked_winreg, presentation_setup):
     """
     Test that modify_powerpoint_display_monitor handles OSError gracefully and logs a warning.
     """
@@ -1116,7 +1116,7 @@ def test_modify_powerpoint_display_monitor_failure(mocked_winreg, get_thumbnail_
 
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-def test_modify_powerpoint_display_monitor_none_value(get_thumbnail_folder):
+def test_modify_powerpoint_display_monitor_none_value(presentation_setup):
     """
     Test that modify_powerpoint_display_monitor logs a warning
     and returns None when called with None as the new_value.
@@ -1136,7 +1136,7 @@ def test_modify_powerpoint_display_monitor_none_value(get_thumbnail_folder):
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
-def test_modify_powerpoint_display_monitor_missing_registry_key(mocked_winreg, get_thumbnail_folder):
+def test_modify_powerpoint_display_monitor_missing_registry_key(mocked_winreg, presentation_setup):
     """
     Test that modify_powerpoint_display_monitor handles the case where the 'DisplayMonitor' registry key is missing.
     """
@@ -1160,7 +1160,7 @@ def test_modify_powerpoint_display_monitor_missing_registry_key(mocked_winreg, g
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
-def test_modify_powerpoint_display_monitor_no_change(mocked_winreg, get_thumbnail_folder):
+def test_modify_powerpoint_display_monitor_no_change(mocked_winreg, presentation_setup):
     """
     Test that modify_powerpoint_display_monitor does not modify the registry
     if the new value is the same as the original.
@@ -1186,7 +1186,7 @@ def test_modify_powerpoint_display_monitor_no_change(mocked_winreg, get_thumbnai
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_success_with_hwnd(mocked_screen_list, mocked_ctypes,
-                                           get_thumbnail_folder):
+                                           presentation_setup):
     """
     Test that adjust_powerpoint_window_position sets ppt_window size and position
     correctly when hwnd_to_scale is provided and border calculation succeeds.
@@ -1232,7 +1232,7 @@ def test_adjust_position_success_with_hwnd(mocked_screen_list, mocked_ctypes,
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_border_calc_fails(mocked_screen_list, mocked_ctypes,
-                                           get_thumbnail_folder):
+                                           presentation_setup):
     """
     Test that adjust_powerpoint_window_position handles failure to calculate border/caption size gracefully.
     """
@@ -1263,7 +1263,7 @@ def test_adjust_position_border_calc_fails(mocked_screen_list, mocked_ctypes,
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_adjust_position_no_hwnd(mocked_screen_list, get_thumbnail_folder):
+def test_adjust_position_no_hwnd(mocked_screen_list, presentation_setup):
     """
     Test that adjust_powerpoint_window_position works when hwnd_to_scale is None (no border/caption calculation).
     """
@@ -1293,7 +1293,7 @@ def test_adjust_position_no_hwnd(mocked_screen_list, get_thumbnail_folder):
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_adjust_position_attribute_error(mocked_screen_list, get_thumbnail_folder):
+def test_adjust_position_attribute_error(mocked_screen_list, presentation_setup):
     """
     Test that adjust_powerpoint_window_position handles AttributeError gracefully (e.g. ScreenList fails).
     """
@@ -1313,7 +1313,7 @@ def test_adjust_position_attribute_error(mocked_screen_list, get_thumbnail_folde
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32con')
 def test_window_enum_callback_finds_presentation_window(mocked_win32con, mocked_win32gui,
-                                                        get_thumbnail_folder):
+                                                        presentation_setup):
     """
     Test that _window_enum_callback correctly identifies and saves the presentation window handle
     when all window conditions and title match.
@@ -1342,7 +1342,7 @@ def test_window_enum_callback_finds_presentation_window(mocked_win32con, mocked_
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
-def test_window_enum_callback_ignores_non_matching_title(mocked_win32gui, get_thumbnail_folder):
+def test_window_enum_callback_ignores_non_matching_title(mocked_win32gui, presentation_setup):
     """
     Test that _window_enum_callback does not save the handle
     when the window title does not match the presentation file.
@@ -1370,7 +1370,7 @@ def test_window_enum_callback_ignores_non_matching_title(mocked_win32gui, get_th
 
 @pytest.mark.skipif(not is_win(), reason='This test only works on windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
-def test_window_enum_callback_without_filename_check(mocked_win32gui, get_thumbnail_folder):
+def test_window_enum_callback_without_filename_check(mocked_win32gui, presentation_setup):
     """
     Test that _window_enum_callback finds a window even if the title doesn't contain the file name
     when search_presentation_window is False.
