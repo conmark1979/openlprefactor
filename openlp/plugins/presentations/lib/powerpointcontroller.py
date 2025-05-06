@@ -221,13 +221,9 @@ class PowerpointDocument(PresentationDocument):
             try:
                 check_for_ghost_window = (self.presentation.SlideShowSettings.ShowType == 2)
                 if check_for_ghost_window:
-                    dpi = ScreenList().current.raw_screen.logicalDotsPerInch()
-                    current_window_position = QtCore.QRect(self.presentation.SlideShowWindow.Left * dpi / 72,
-                                                           self.presentation.SlideShowWindow.Top * dpi / 72,
-                                                           self.presentation.SlideShowWindow.Width * dpi / 72,
-                                                           self.presentation.SlideShowWindow.Height * dpi / 72)
+                    current_window_position = self._get_QRect_from_current_powerpoint_window_position()
                 self.presentation.Close()
-                if check_for_ghost_window:
+                if check_for_ghost_window and isinstance(current_window_position, QtCore.QRect):
                     self.close_powerpoint_ghost_window(current_window_position)
             except (AttributeError, pywintypes.com_error):
                 log.exception('Caught exception while closing powerpoint presentation')
@@ -338,14 +334,10 @@ class PowerpointDocument(PresentationDocument):
         try:
             check_for_ghost_window = (self.presentation.SlideShowSettings.ShowType == 2)
             if check_for_ghost_window:
-                dpi = ScreenList().current.raw_screen.logicalDotsPerInch()
-                current_window_position = QtCore.QRect(self.presentation.SlideShowWindow.Left * dpi / 72,
-                                                       self.presentation.SlideShowWindow.Top * dpi / 72,
-                                                       self.presentation.SlideShowWindow.Width * dpi / 72,
-                                                       self.presentation.SlideShowWindow.Height * dpi / 72)
+                current_window_position = self._get_QRect_from_current_powerpoint_window_position()
             self.presentation.SlideShowSettings.ShowType = 4
             self.presentation.SlideShowWindow.View.Exit()
-            if check_for_ghost_window:
+            if check_for_ghost_window and isinstance(current_window_position, QtCore.QRect):
                 if self.close_powerpoint_ghost_window(current_window_position):
                     # The closure of the ghost window causes the presentation to be closed.
                     # It is therefore reloaded immediately.
@@ -406,10 +398,10 @@ class PowerpointDocument(PresentationDocument):
                 if not is_fullscreen:
                     self.adjust_powerpoint_window_position(ppt_window, self.presentation_hwnd)
                 # It is a known bug that BringWindowToTop and SetForegroundWindow don't work properly in some cases.
-                # A wildly accepted workarount is pressing a key bevor calling the API,
-                # but even that does not guaranty success. Here BringWindowToTop is used without any workarounds
-                # just to increas the chances of it showing up on top, in case there are other programms running
-                # on the monitor which idearly shouldn't be the case on a multi screen setup anyway.
+                # A widely accepted workaround is pressing a key before calling the API,
+                # but even that does not guarantee success. Here, BringWindowToTop is used without any workarounds,
+                # just to increase the chances of it showing up on top, in case there are other programs running
+                # on the monitor which ideally shouldn't be the case in a multi screen setup anyway.
                 try:
                     win32gui.BringWindowToTop(self.presentation_hwnd)
                 except Exception as e:
@@ -426,7 +418,7 @@ class PowerpointDocument(PresentationDocument):
             to prevent the creation of this new window.
             """
             log.debug('close_powerpoint_ghost_window')
-            # since the presentation window got closed, presentation_hwnd can be reused for this 'ghost window'
+            # Since the presentation window got closed, presentation_hwnd can be reused for this 'ghost window'
             self.presentation_hwnd = None
             try:
                 win32gui.EnumWindows(lambda hwnd,
@@ -494,7 +486,7 @@ class PowerpointDocument(PresentationDocument):
             """
             Move PowerPoint window to geometry used by OpenLP or move PowerPoint window
             so that the part of the window used fot the presentation it the same as the geometry used by OpenLP.
-            This function is only used when PowerPoint is run in windowedmode
+            This function is only used when PowerPoint is run in windowed mode
             """
             # Calculate Border and Caption
             caption_hight = 0
@@ -556,6 +548,20 @@ class PowerpointDocument(PresentationDocument):
                 win32gui.FlashWindowEx(self.presentation_hwnd, win32con.FLASHW_STOP, 0, 0)
         # Returning false stops the enumeration (looping over open windows).
         return not handle_is_found
+
+    def _get_QRect_from_current_powerpoint_window_position(self):
+        if not self.presentation:
+            return False
+        try:
+            dpi = ScreenList().current.raw_screen.logicalDotsPerInch()
+            return QtCore.QRect(self.presentation.SlideShowWindow.Left * dpi / 72,
+                                self.presentation.SlideShowWindow.Top * dpi / 72,
+                                self.presentation.SlideShowWindow.Width * dpi / 72,
+                                self.presentation.SlideShowWindow.Height * dpi / 72)
+        except Exception:
+            log.exception('Caught exception while closing powerpoint presentation')
+            trace_error_handler(log)
+            return False
 
     def get_slide_number(self):
         """

@@ -155,6 +155,68 @@ def test_get_text_from_shapes_with_no_shapes():
     assert result == '', 'result should be empty'
 
 
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+def test_get_QRect_from_current_powerpoint_window_position(mocked_screen_list, presentation_setup):
+    """
+    Test that _get_QRect_from_current_powerpoint_window_position calculates QRect correctly based on DPI.
+    """
+    # GIVEN: A PowerPointDocument with a SlideShowWindow and the DPI of the current screen
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    mocked_presentation = MagicMock()
+    mocked_slide_show_window = MagicMock()
+    mocked_slide_show_window.Left = 100
+    mocked_slide_show_window.Top = 150
+    mocked_slide_show_window.Width = 1024
+    mocked_slide_show_window.Height = 768
+    doc.presentation = mocked_presentation
+    doc.presentation.SlideShowWindow = mocked_slide_show_window
+    mocked_dpi = 96
+    mocked_screen = mocked_screen_list.return_value.current
+    mocked_screen.raw_screen.logicalDotsPerInch.return_value = mocked_dpi
+
+    # WHEN: Calling the method to get QRect
+    rect = doc._get_QRect_from_current_powerpoint_window_position()
+
+    # THEN: The returned QRect should have this values
+    assert isinstance(rect, QtCore.QRect)
+    assert rect.left() == int(100 * 96 / 72)
+    assert rect.top() == int(150 * 96 / 72)
+    assert rect.width() == int(1024 * 96 / 72)
+    assert rect.height() == int(768 * 96 / 72)
+
+
+def test_get_QRect_from_current_powerpoint_window_position_with_no_presentation(presentation_setup):
+    """
+    Test that _get_QRect_from_current_powerpoint_window_position returns False when presentation is None.
+    """
+    # GIVEN: A PowerPointDocument without a presentation
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    doc.presentation = None
+
+    # WHEN: Calling the method to get QRect
+    result = doc._get_QRect_from_current_powerpoint_window_position()
+
+    # THEN: It should return False, indicating it could not compute the position
+    assert result is False
+
+
+def test_get_QRect_from_current_powerpoint_window_position_raises_exception(presentation_setup):
+    """
+    Test that _get_QRect_from_current_powerpoint_window_position returns False if an exception is raised.
+    """
+    # GIVEN: A PowerPointDocument with a presentation that raises an exception when accessing SlideShowWindow
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    mocked_presentation = MagicMock()
+    type(mocked_presentation).SlideShowWindow = PropertyMock(side_effect=AttributeError("Exception"))
+    doc.presentation = mocked_presentation
+
+    # WHEN: Calling the method to get QRect
+    result = doc._get_QRect_from_current_powerpoint_window_position()
+
+    # THEN: It should return False due to the exception
+    assert result is False
+
+
 def test_goto_slide(presentation_setup):
     """
     Test that goto_slide goes to next effect if the slide is already displayed
@@ -255,7 +317,7 @@ def test_presentation_is_in_cloud(file_path, expected_is_in_cloud, expected_same
         'presentation_file should have the same value as presentation_controller_file'
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_is_active_true(presentation_setup):
     """
     Test that is_active returns True when presentation and its slideshow window/view are all valid.
@@ -274,7 +336,7 @@ def test_is_active_true(presentation_setup):
     assert result is True
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_is_active_not_loaded(presentation_setup):
     """
     Test that is_active returns False when presentation is not loaded.
@@ -290,7 +352,7 @@ def test_is_active_not_loaded(presentation_setup):
     assert result is False
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_is_active_no_slideshow_window(presentation_setup):
     """
     Test that is_active returns False when SlideShowWindow is None.
@@ -308,7 +370,7 @@ def test_is_active_no_slideshow_window(presentation_setup):
     assert result is False
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_is_active_no_view(presentation_setup):
     """
     Test that is_active returns False when SlideShowWindow.View is None.
@@ -327,7 +389,7 @@ def test_is_active_no_view(presentation_setup):
     assert result is False
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_is_active_com_error_known(presentation_setup):
     """
     Test that is_active handles a known COM error (-2147188160) and returns False.
@@ -352,7 +414,7 @@ def test_is_active_com_error_known(presentation_setup):
     mocked_trace_error_handler.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_is_active_com_error_unknown(presentation_setup):
     """
     Test that is_active logs and traces unexpected COM errors and returns False.
@@ -377,9 +439,8 @@ def test_is_active_com_error_unknown(presentation_setup):
     mocked_trace_error_handler.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_success(mocked_screen_list, presentation_setup):
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
+def test_stop_presentation_success(presentation_setup):
     """
     Test that stop_presentation sets ShowType, exits the slideshow, and reloads presentation
     if ghost window was closed.
@@ -390,31 +451,26 @@ def test_stop_presentation_success(mocked_screen_list, presentation_setup):
     mocked_slide_show_settings = MagicMock()
     mocked_slide_show_settings.ShowType = 2
     mocked_slide_show_window = MagicMock()
-    mocked_slide_show_window.Left = 100
-    mocked_slide_show_window.Top = 150
-    mocked_slide_show_window.Width = 800
-    mocked_slide_show_window.Height = 600
     mocked_slide_show_window.View = MagicMock()
     doc.presentation = mocked_presentation
     doc.presentation.SlideShowSettings = mocked_slide_show_settings
     doc.presentation.SlideShowWindow = mocked_slide_show_window
-    mocked_dpi = 96
-    mocked_screen = mocked_screen_list.return_value.current
-    mocked_screen.raw_screen.logicalDotsPerInch.return_value = mocked_dpi
 
     # WHEN: Calling stop_presentation
-    with patch.object(doc, 'close_powerpoint_ghost_window', return_value=True) as mocked_close_ghost, \
-            patch.object(doc, 'load_presentation') as mocked_load_presentation:
+    with patch.object(doc, '_get_QRect_from_current_powerpoint_window_position') as mocked_get_qrect, \
+            patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close, \
+            patch.object(doc, 'load_presentation') as mocked_reload:
+        mocked_get_qrect.return_value = QtCore.QRect(100, 100, 800, 600)
         doc.stop_presentation()
 
     # THEN: View should be exited, and ghost window logic should trigger reload
     assert mocked_slide_show_settings.ShowType == 4
     mocked_slide_show_window.View.Exit.assert_called_once()
-    mocked_close_ghost.assert_called_once()
-    mocked_load_presentation.assert_called_once()
+    mocked_close.assert_called_once()
+    mocked_reload.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_stop_presentation_no_ghost_window(mocked_screen_list, presentation_setup):
     """
@@ -443,9 +499,8 @@ def test_stop_presentation_no_ghost_window(mocked_screen_list, presentation_setu
     mocked_reload.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
-@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
-def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, presentation_setup):
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
+def test_stop_presentation_ghost_window_not_closed(presentation_setup):
     """
     Test that load_presentation is NOT called if the ghost window exists but is not closed successfully.
     """
@@ -455,21 +510,16 @@ def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, presentat
     mocked_slide_show_settings = MagicMock()
     mocked_slide_show_settings.ShowType = 2
     mocked_slide_show_window = MagicMock()
-    mocked_slide_show_window.Left = 0
-    mocked_slide_show_window.Top = 0
-    mocked_slide_show_window.Width = 100
-    mocked_slide_show_window.Height = 100
     mocked_slide_show_window.View = MagicMock()
     doc.presentation = mocked_presentation
     doc.presentation.SlideShowSettings = mocked_slide_show_settings
     doc.presentation.SlideShowWindow = mocked_slide_show_window
-    mocked_dpi = 96
-    mocked_screen = mocked_screen_list.return_value.current
-    mocked_screen.raw_screen.logicalDotsPerInch.return_value = mocked_dpi
 
     # WHEN: Calling stop_presentation and ghost window is not closed
-    with patch.object(doc, 'close_powerpoint_ghost_window', return_value=False) as mocked_close, \
+    with patch.object(doc, '_get_QRect_from_current_powerpoint_window_position') as mocked_get_qrect, \
+            patch.object(doc, 'close_powerpoint_ghost_window', return_value=False) as mocked_close, \
             patch.object(doc, 'load_presentation') as mocked_reload:
+        mocked_get_qrect.return_value = QtCore.QRect(100, 100, 800, 600)
         doc.stop_presentation()
 
     # THEN: Ghost window should be checked, but load_presentation should not be triggered
@@ -478,7 +528,7 @@ def test_stop_presentation_ghost_window_not_closed(mocked_screen_list, presentat
     mocked_reload.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_stop_presentation_exception_handling(presentation_setup):
     """
     Test that stop_presentation handles exceptions and logs the error correctly.
@@ -501,7 +551,7 @@ def test_stop_presentation_exception_handling(presentation_setup):
     mocked_error.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_list,
@@ -514,17 +564,8 @@ def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_lis
     mocked_presentation = MagicMock()
     mocked_slide_show_settings = MagicMock()
     mocked_slide_show_settings.ShowType = 2
-    mocked_slide_show_window = MagicMock()
-    mocked_slide_show_window.Left = 100
-    mocked_slide_show_window.Top = 100
-    mocked_slide_show_window.Width = 800
-    mocked_slide_show_window.Height = 600
     doc.presentation = mocked_presentation
     mocked_presentation.SlideShowSettings = mocked_slide_show_settings
-    mocked_presentation.SlideShowWindow = mocked_slide_show_window
-    mocked_screen = MagicMock()
-    mocked_screen.raw_screen.logicalDotsPerInch.return_value = 96
-    mocked_screen_list.return_value.current = mocked_screen
     mocked_controller = MagicMock()
     doc.controller = mocked_controller
     mocked_registry_instance = MagicMock()
@@ -534,7 +575,9 @@ def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_lis
     mocked_screen_list.return_value.__len__.return_value = 2
 
     # WHEN: Calling close_presentation
-    with patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close_ghost:
+    with patch.object(doc, '_get_QRect_from_current_powerpoint_window_position') as mocked_get_qrect, \
+            patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close_ghost:
+        mocked_get_qrect.return_value = QtCore.QRect(100, 100, 800, 600)
         doc.close_presentation()
 
     # THEN: The presentation is closed and ghost window handling is called
@@ -545,7 +588,7 @@ def test_close_presentation_with_ghost_window(mocked_registry, mocked_screen_lis
     mocked_main_window.activateWindow.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_without_ghost_window(mocked_registry, mocked_screen_list,
@@ -581,7 +624,44 @@ def test_close_presentation_without_ghost_window(mocked_registry, mocked_screen_
     mocked_main_window.activateWindow.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
+def test_close_presentation_no_current_window_position(mocked_registry, mocked_screen_list,
+                                                       presentation_setup):
+    """
+    Test that close_presentation closes the presentation and handles ghost window detection when ShowType is 2.
+    """
+    # GIVEN: A presentation with ShowType 2 (indicating ghost window logic)
+    doc = PowerpointDocument(MagicMock(), MagicMock())
+    mocked_presentation = MagicMock()
+    mocked_slide_show_settings = MagicMock()
+    mocked_slide_show_settings.ShowType = 2
+    doc.presentation = mocked_presentation
+    mocked_presentation.SlideShowSettings = mocked_slide_show_settings
+    mocked_controller = MagicMock()
+    doc.controller = mocked_controller
+    mocked_registry_instance = MagicMock()
+    mocked_registry.return_value = mocked_registry_instance
+    mocked_main_window = MagicMock()
+    mocked_registry_instance.get.return_value = mocked_main_window
+    mocked_screen_list.return_value.__len__.return_value = 2
+
+    # WHEN: Calling close_presentation
+    with patch.object(doc, '_get_QRect_from_current_powerpoint_window_position') as mocked_get_qrect, \
+            patch.object(doc, 'close_powerpoint_ghost_window') as mocked_close_ghost:
+        mocked_get_qrect.return_value = False
+        doc.close_presentation()
+
+    # THEN: The presentation is closed and ghost window handling is called
+    mocked_presentation.Close.assert_called_once()
+    mocked_close_ghost.assert_not_called()
+    assert doc.presentation is None
+    mocked_controller.remove_doc.assert_called_once_with(doc)
+    mocked_main_window.activateWindow.assert_called_once()
+
+
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_with_exception(mocked_registry, mocked_screen_list,
@@ -615,7 +695,7 @@ def test_close_presentation_with_exception(mocked_registry, mocked_screen_list,
     mocked_controller.remove_doc.assert_called_once_with(doc)
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_close_presentation_no_presentation(mocked_registry, mocked_screen_list,
@@ -641,7 +721,7 @@ def test_close_presentation_no_presentation(mocked_registry, mocked_screen_list,
     mocked_log.debug.assert_called_once_with('close_presentation')
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
@@ -695,7 +775,7 @@ def test_start_presentation_success(mocked_registry, mocked_screen_list,
     mocked_win32gui.BringWindowToTop.assert_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
@@ -738,7 +818,7 @@ def test_start_presentation_failure(mocked_registry, mocked_screen_list,
     mocked_win32gui.BringWindowToTop.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
@@ -785,7 +865,7 @@ def test_start_presentation_non_fullscreen(mocked_registry, mocked_screen_list,
     mocked_win32gui.BringWindowToTop.assert_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
@@ -829,7 +909,7 @@ def test_start_presentation_no_ppt_window(mocked_registry, mocked_screen_list,
     mocked_main_window.activateWindow.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
@@ -878,7 +958,7 @@ def test_start_presentation_bring_to_top_fails(mocked_registry, mocked_screen_li
     mocked_main_window.activateWindow.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.Registry')
 def test_start_presentation_single_screen(mocked_registry, mocked_screen_list,
@@ -920,7 +1000,7 @@ def test_start_presentation_single_screen(mocked_registry, mocked_screen_list,
     mocked_main_window.activateWindow.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 def test_close_powerpoint_ghost_window_success(mocked_ctypes, mocked_win32gui,
@@ -945,7 +1025,7 @@ def test_close_powerpoint_ghost_window_success(mocked_ctypes, mocked_win32gui,
     assert doc.presentation_hwnd is None
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 def test_close_powerpoint_ghost_window_no_ghost_window(mocked_win32gui, presentation_setup):
     """
@@ -965,7 +1045,7 @@ def test_close_powerpoint_ghost_window_no_ghost_window(mocked_win32gui, presenta
     mocked_win32gui.EnumWindows.assert_called_once()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 def test_close_powerpoint_ghost_window_postmessage_failure(mocked_win32gui, mocked_ctypes,
@@ -997,7 +1077,7 @@ def test_close_powerpoint_ghost_window_postmessage_failure(mocked_win32gui, mock
     assert result is None
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
 def test_get_win_display_name_by_geometry_match(mocked_win32api, presentation_setup):
     """
@@ -1023,7 +1103,7 @@ def test_get_win_display_name_by_geometry_match(mocked_win32api, presentation_se
     mocked_win32api.GetMonitorInfo.assert_called_once_with(hMonitor)
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
 def test_get_win_display_name_by_geometry_no_match(mocked_win32api, presentation_setup):
     """
@@ -1048,7 +1128,7 @@ def test_get_win_display_name_by_geometry_no_match(mocked_win32api, presentation
     mocked_win32api.GetMonitorInfo.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32api')
 def test_get_win_display_name_by_geometry_exception(mocked_win32api, presentation_setup):
     """
@@ -1070,7 +1150,7 @@ def test_get_win_display_name_by_geometry_exception(mocked_win32api, presentatio
     mocked_trace.assert_called_once_with(mocked_log)
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
 def test_modify_powerpoint_display_monitor_success(mocked_winreg, presentation_setup):
     """
@@ -1094,7 +1174,7 @@ def test_modify_powerpoint_display_monitor_success(mocked_winreg, presentation_s
     assert original_value == 'original_value'
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
 def test_modify_powerpoint_display_monitor_failure(mocked_winreg, presentation_setup):
     """
@@ -1115,7 +1195,7 @@ def test_modify_powerpoint_display_monitor_failure(mocked_winreg, presentation_s
     assert original_value is None
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 def test_modify_powerpoint_display_monitor_none_value(presentation_setup):
     """
     Test that modify_powerpoint_display_monitor logs a warning
@@ -1134,7 +1214,7 @@ def test_modify_powerpoint_display_monitor_none_value(presentation_setup):
     assert result is None
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
 def test_modify_powerpoint_display_monitor_missing_registry_key(mocked_winreg, presentation_setup):
     """
@@ -1158,7 +1238,7 @@ def test_modify_powerpoint_display_monitor_missing_registry_key(mocked_winreg, p
     assert original_value is None
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.winreg')
 def test_modify_powerpoint_display_monitor_no_change(mocked_winreg, presentation_setup):
     """
@@ -1182,7 +1262,7 @@ def test_modify_powerpoint_display_monitor_no_change(mocked_winreg, presentation
     assert original_value == 'current_value'
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_success_with_hwnd(mocked_screen_list, mocked_ctypes,
@@ -1228,7 +1308,7 @@ def test_adjust_position_success_with_hwnd(mocked_screen_list, mocked_ctypes,
     mocked_log.exception.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ctypes')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_border_calc_fails(mocked_screen_list, mocked_ctypes,
@@ -1261,7 +1341,7 @@ def test_adjust_position_border_calc_fails(mocked_screen_list, mocked_ctypes,
     assert ppt_window.Top is not None
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_no_hwnd(mocked_screen_list, presentation_setup):
     """
@@ -1291,7 +1371,7 @@ def test_adjust_position_no_hwnd(mocked_screen_list, presentation_setup):
     mocked_log.exception.assert_not_called()
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
 def test_adjust_position_attribute_error(mocked_screen_list, presentation_setup):
     """
@@ -1309,7 +1389,7 @@ def test_adjust_position_attribute_error(mocked_screen_list, presentation_setup)
     mocked_log.exception.assert_called_once_with('AttributeError while in adjust_powerpoint_window_position')
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32con')
 def test_window_enum_callback_finds_presentation_window(mocked_win32con, mocked_win32gui,
@@ -1340,7 +1420,7 @@ def test_window_enum_callback_finds_presentation_window(mocked_win32con, mocked_
     assert result is False
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 def test_window_enum_callback_ignores_non_matching_title(mocked_win32gui, presentation_setup):
     """
@@ -1368,7 +1448,7 @@ def test_window_enum_callback_ignores_non_matching_title(mocked_win32gui, presen
     assert result is True
 
 
-@pytest.mark.skipif(not is_win(), reason='This test only works on windows')
+@pytest.mark.skipif(not is_win(), reason='This test only works on Windows')
 @patch('openlp.plugins.presentations.lib.powerpointcontroller.win32gui')
 def test_window_enum_callback_without_filename_check(mocked_win32gui, presentation_setup):
     """
