@@ -200,15 +200,16 @@ def test_get_QRect_from_current_powerpoint_window_position_with_no_presentation(
     assert result is False
 
 
-def test_get_QRect_from_current_powerpoint_window_position_raises_exception(presentation_setup):
+@patch('openlp.plugins.presentations.lib.powerpointcontroller.ScreenList')
+def test_get_QRect_from_current_powerpoint_window_position_raises_exception(mocked_screen_list, presentation_setup):
     """
     Test that _get_QRect_from_current_powerpoint_window_position returns False if an exception is raised.
     """
     # GIVEN: A PowerPointDocument with a presentation that raises an exception when accessing SlideShowWindow
     doc = PowerpointDocument(MagicMock(), MagicMock())
     mocked_presentation = MagicMock()
-    type(mocked_presentation).SlideShowWindow = PropertyMock(side_effect=AttributeError("Exception"))
     doc.presentation = mocked_presentation
+    mocked_screen_list.return_value.current.raw_screen.logicalDotsPerInch.side_effect = AttributeError("DPI fail")
 
     # WHEN: Calling the method to get QRect
     result = doc._get_QRect_from_current_powerpoint_window_position()

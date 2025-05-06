@@ -559,7 +559,7 @@ class PowerpointDocument(PresentationDocument):
                                 self.presentation.SlideShowWindow.Width * dpi / 72,
                                 self.presentation.SlideShowWindow.Height * dpi / 72)
         except Exception:
-            log.exception('Caught exception while closing powerpoint presentation')
+            log.exception('Caught exception while calculating powerpoint position')
             trace_error_handler(log)
             return False
 
