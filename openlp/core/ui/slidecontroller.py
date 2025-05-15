@@ -985,7 +985,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
             QtCore.QTimer.singleShot(500, self._raise_displays)
             QtCore.QTimer.singleShot(1000, self._raise_displays)
         self.slide_selected(True)
-        if self.service_item.from_service:
+        if self.service_item.from_service and isinstance(self, LiveController):
             self.preview_widget.setFocus()
         if self.is_live:
             Registry().execute('slidecontroller_{item}_started'.format(item=self.type_prefix), [self.service_item])
