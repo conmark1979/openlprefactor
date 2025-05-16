@@ -986,8 +986,6 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
             QtCore.QTimer.singleShot(1000, self._raise_displays)
         self.slide_selected(True)
         if self.is_live:
-            if self.service_item.from_service:
-                self.preview_widget.setFocus()
             Registry().execute('slidecontroller_{item}_started'.format(item=self.type_prefix), [self.service_item])
             # Need to process events four times to get correct controller width
             for _ in range(4):
