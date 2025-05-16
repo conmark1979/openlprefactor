@@ -1649,7 +1649,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                                        translate('OpenLP.ServiceManager',
                                                  'Your item cannot be displayed as there is no handler to display it'))
         self.application.set_normal_cursor()
-        
+
     def make_preview_with_focus(self):
         """
         Call make_preview with focus enabled
