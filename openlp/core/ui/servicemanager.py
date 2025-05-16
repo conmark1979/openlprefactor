@@ -289,7 +289,7 @@ class Ui_ServiceManager(object):
                                                          triggers=self.on_timed_slide_interval)
         self.menu.addSeparator()
         self.preview_action = create_widget_action(self.menu, text=translate('OpenLP.ServiceManager', 'Show &Preview'),
-                                                   icon=UiIcons().preview, triggers=self.make_preview)
+                                                   icon=UiIcons().preview, triggers=self.make_preview_with_focus)
         # Add already existing make live action to the menu.
         self.menu.addAction(self.make_live_action)
         self.menu.addSeparator()
@@ -1625,7 +1625,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             self.set_modified()
             self.servicemanager_changed.emit()
 
-    def make_preview(self):
+    def make_preview(self, with_focus=True):
         """
         Send the current item to the Preview slide controller
         """
@@ -1633,11 +1633,20 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         item, child = self.find_service_item()
         if self.service_items[item]['service_item'].is_valid:
             self.preview_controller.add_service_manager_item(self.service_items[item]['service_item'], child)
+            if with_focus:
+                self.preview_controller.preview_widget.setFocus()
+
         else:
             critical_error_message_box(translate('OpenLP.ServiceManager', 'Missing Display Handler'),
                                        translate('OpenLP.ServiceManager',
                                                  'Your item cannot be displayed as there is no handler to display it'))
         self.application.set_normal_cursor()
+
+    def make_preview_with_focus(self):
+        """
+        Call make_preview with focus enabled
+        """
+        self.make_preview(with_focus=True)
 
     def get_service_item(self):
         """
@@ -1676,7 +1685,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             self.list_double_clicked = False
         else:
             # Otherwise preview the item.
-            self.make_preview()
+            self.make_preview(with_focus=False)
 
     def make_live(self, row=-1):
         """
@@ -1699,7 +1708,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                 if self.service_items and item < len(self.service_items) and \
                         self.service_items[item]['service_item'].is_capable(ItemCapabilities.CanPreview):
                     self.preview_controller.add_service_manager_item(self.service_items[item]['service_item'], 0)
-                    self.live_controller.preview_widget.setFocus()
+            self.live_controller.preview_widget.setFocus()
         else:
             critical_error_message_box(translate('OpenLP.ServiceManager', 'Missing Display Handler'),
                                        translate('OpenLP.ServiceManager',
