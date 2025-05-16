@@ -19,5 +19,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
 """
-Package to test the openlp.core.ui.media package.
+:mod: `tests.openlp_core.ui.media` module
+
+Tests modules/files for module openlp.core.ui.media
 """
