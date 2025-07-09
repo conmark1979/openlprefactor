@@ -138,7 +138,7 @@ def extension_loader(glob_pattern: str, excluded_files: list = None, community: 
     """
     from openlp.core.common.applocation import AppLocation
     if community:
-        data_dir = AppLocation.get_directory(AppLocation.DataDir)
+        data_dir = AppLocation.get_data_path()
         sys.path.insert(0, str(data_dir))
         app_dir = data_dir / 'contrib'
     else:
