@@ -78,7 +78,20 @@ class MediaPlayer(MediaBase, LogMixin):
         else:
             controller.media_widget = QtWidgets.QWidget(display)
         self.media_player = QMediaPlayer(None)
-        self.audio_output = QAudioOutput()
+        if controller.is_live:
+            live_out_set = self.settings.value('media/live audio out')
+            self.audio_output = QAudioOutput()
+            if live_out_set != '':
+                for au_out in QMediaDevices().audioOutputs():
+                    if live_out_set == au_out.description():
+                        self.audio_output = au_out
+        else:
+            preview_out_set = self.settings.value('media/preview audio out')
+            self.audio_output = QAudioOutput()
+            if preview_out_set != '':
+                for au_out in QMediaDevices().audioOutputs():
+                    if preview_out_set == au_out.description():
+                        self.audio_output = au_out
         self.media_player.setAudioOutput(self.audio_output)
         self.video_widget = QVideoWidget()
         layout = QtWidgets.QVBoxLayout(controller.media_widget)
