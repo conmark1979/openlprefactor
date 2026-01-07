@@ -639,7 +639,7 @@ def test_decide_autoplay_media_audio(media_env, settings, tests):
     mocked_service_item = MagicMock()
     mocked_service_item.will_auto_start = False
     media_env.media_controller.settings.setValue('media/media auto start', QtCore.Qt.CheckState.Unchecked)
-    media_env.media_controller.settings.setValue('songs/auto play audio',tests[0])
+    media_env.media_controller.settings.setValue('songs/auto play audio', tests[0])
     media_env.media_controller.is_live = True
     media_env.media_controller.media_play_item = MediaPlayItem()
     media_env.media_controller.media_play_item.is_background = False
