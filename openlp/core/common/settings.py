@@ -460,7 +460,7 @@ class Settings(QtCore.QSettings):
         'songs/warn about missing song key': True,
         'songs/chord notation': 'english',  # Can be english, german or neo-latin
         'songs/disable chords import': False,
-        'songs/auto play audio': False,
+        'songs/auto play audio': QtCore.Qt.CheckState.Unchecked,
         'songs/uppercase songs': False,
         'songs/preview_enabled': False,       # Master switch for preview group box
         'songs/preview_intro': True,         # Show intro strophes in preview by default

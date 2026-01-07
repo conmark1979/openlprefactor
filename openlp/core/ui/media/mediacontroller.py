@@ -313,7 +313,7 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
             controller.media_play_item.media_autostart = True
         # TODO needs fixing
         # elif self.settings.value("core/auto unblank"):
-        if self.settings.value('songs/auto play audio'):
+        if self.settings.value('songs/auto play audio') == QtCore.Qt.CheckState.Checked:
             controller.media_play_item.audio_autostart = True
             if not controller.media_play_item.media_type == MediaType.Dual:
                 controller.media_play_item.media_autostart = True
