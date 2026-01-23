@@ -240,6 +240,8 @@ class ServiceItem(RegistryProperties):
                     'text': remove_html_and_strip(remove_tags(page, can_remove_chords=True)),
                     'verse': verse_tag,
                 }
+                if 'notes' in raw_slide:
+                    display_slide['notes'] = raw_slide['notes']
                 self._display_slides.append(display_slide)
                 index += 1
         self._creating_slides = False
@@ -316,7 +318,7 @@ class ServiceItem(RegistryProperties):
         self.slides.append(slide)
         self._new_item()
 
-    def add_from_text(self, text, verse_tag=None, footer_html=None, metadata=None):
+    def add_from_text(self, text, verse_tag=None, footer_html=None, metadata=None, notes=None):
         """
         Add a text slide to the service item.
 
@@ -325,11 +327,11 @@ class ServiceItem(RegistryProperties):
         :param footer_html: Custom HTML footer for current slide
         :param metadata: Additional metadata to add to service item
         """
-        slide = self._create_slide_from_text(text, verse_tag, footer_html, metadata)
+        slide = self._create_slide_from_text(text, verse_tag, footer_html, metadata, notes)
         self.slides.append(slide)
         self._new_item()
 
-    def replace_slide_from_text(self, index, text, verse_tag=None, footer_html=None, metadata=None):
+    def replace_slide_from_text(self, index, text, verse_tag=None, footer_html=None, metadata=None, notes=None):
         """
         Replace a text slide on the service item.
 
@@ -338,12 +340,14 @@ class ServiceItem(RegistryProperties):
         :param verse_tag:
         :param footer_html: Custom HTML footer for current slide
         :param metadata: Additional metadata to add to service item
+        :param notes: Optional notes for the operator (not projected)
         """
-        slide = self._create_slide_from_text(text, verse_tag, footer_html, metadata)
+        slide = self._create_slide_from_text(text, verse_tag, footer_html, metadata, notes)
         self.slides[index] = slide
         self._clear_slides_cache()
+        self._new_item()
 
-    def _create_slide_from_text(self, text, verse_tag=None, footer_html=None, metadata=None):
+    def _create_slide_from_text(self, text, verse_tag=None, footer_html=None, metadata=None, notes=None):
         """
         Creates a text slide.
 
@@ -360,6 +364,8 @@ class ServiceItem(RegistryProperties):
         self.service_item_type = ServiceItemType.Text
         title = text[:30].split('\n')[0]
         slide = {'title': title, 'text': text, 'verse': verse_tag}
+        if notes:
+            slide['notes'] = notes
         if footer_html is not None:
             slide['footer_html'] = footer_html
         if isinstance(metadata, dict):
