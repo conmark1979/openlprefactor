@@ -561,6 +561,33 @@ class SongMediaItem(MediaManagerItem):
         log.debug('generate_slide_data: {service}, {item}, {remote}'.format(service=service_item, item=item,
                                                                             remote=self.remote_song))
         uppercase = bool(self.settings.value('songs/uppercase songs'))
+
+        def split_operator_notes(raw_text):
+            """
+            Extract lines starting with // as operator notes (visible to operator, not projected).
+            Returns (clean_text, notes_or_None).
+            """
+            notes = []
+            lines = []
+            for line in raw_text.splitlines():
+                stripped = line.lstrip()
+                if stripped.startswith('//'):
+                    note = stripped[2:].lstrip()
+                    if note:
+                        notes.append(note)
+                else:
+                    lines.append(line)
+
+            # Remove leading/trailing blank lines after stripping comments
+            while lines and not lines[0].strip():
+                lines.pop(0)
+            while lines and not lines[-1].strip():
+                lines.pop()
+
+            clean_text = '\n'.join(lines)
+            note_text = '\n'.join(notes).strip() if notes else None
+            return clean_text, note_text
+
         item_id = self._get_id_of_item_to_generate(item, self.remote_song)
         service_item.add_capability(ItemCapabilities.CanEdit)
         service_item.add_capability(ItemCapabilities.CanPreview)
@@ -569,6 +596,7 @@ class SongMediaItem(MediaManagerItem):
         service_item.add_capability(ItemCapabilities.AddIfNewItem)
         service_item.add_capability(ItemCapabilities.CanSoftBreak)
         service_item.add_capability(ItemCapabilities.HasMetaData)
+        service_item.add_capability(ItemCapabilities.HasNotes)
         song = self.plugin.manager.get_object(Song, item_id)
         service_item.theme = song.theme_name
         service_item.edit_id = item_id
@@ -598,9 +626,10 @@ class SongMediaItem(MediaManagerItem):
                 verse_def = '{tag}{label}'.format(tag=verse_tag, label=verse[0]['label'])
                 force_verse = verse[1].split('[--}{--]\n')
                 for split_verse in force_verse:
+                    clean_verse, notes = split_operator_notes(split_verse)
                     if uppercase:
-                        split_verse = "{uc}" + split_verse + "{/uc}"
-                    service_item.add_from_text(split_verse, verse_def)
+                        clean_verse = "{uc}" + clean_verse + "{/uc}"
+                    service_item.add_from_text(clean_verse, verse_def, notes=notes)
         else:
             # Loop through the verse list and expand the song accordingly.
             for order in song.verse_order.lower().split():
@@ -617,9 +646,10 @@ class SongMediaItem(MediaManagerItem):
                         verse_def = '{tag}{label}'.format(tag=verse_tag, label=verse[0]['label'])
                         force_verse = verse[1].split('[--}{--]\n')
                         for split_verse in force_verse:
+                            clean_verse, notes = split_operator_notes(split_verse)
                             if uppercase:
-                                split_verse = "{uc}" + split_verse + "{/uc}"
-                            service_item.add_from_text(split_verse, verse_def)
+                                clean_verse = "{uc}" + clean_verse + "{/uc}"
+                            service_item.add_from_text(clean_verse, verse_def, notes=notes)
         service_item.data_string = {
             'title': song.search_title,
             'alternate_title': song.alternate_title,
