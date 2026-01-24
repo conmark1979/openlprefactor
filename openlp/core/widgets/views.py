@@ -23,6 +23,7 @@ The :mod:`listpreviewwidget` is a widget that lists the slides in the slide cont
 It is based on a QTableWidget but represents its contents in list form.
 """
 from pathlib import Path
+import math
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 
@@ -94,12 +95,25 @@ class ListPreviewWidget(QtWidgets.QTableWidget, RegistryProperties):
         self.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         self.setAlternatingRowColors(True)
+        self.setStyleSheet("""
+        QTableWidget::item:selected {
+            background-color: #A8CFFF;
+            color: black;
+        }
+        QTableWidget::item:selected:!active {
+            background-color: #C6DCFF;
+            color: black;
+        }
+        """)
         # Initialize variables.
         self.service_item = ServiceItem()
         self.screen_ratio = screen_ratio
         self.auto_row_height = 100
+        # Guard flag to avoid recursion when we programmatically adjust row heights.
+        self._resizing_text_rows = False
         # Connect signals
         self.verticalHeader().sectionResized.connect(self.row_resized)
+        self.itemSelectionChanged.connect(self._on_selection_changed)
 
     def resizeEvent(self, event):
         """
@@ -118,7 +132,7 @@ class ListPreviewWidget(QtWidgets.QTableWidget, RegistryProperties):
         if self.service_item:
             # Sort out songs, bibles, etc.
             if self.service_item.is_text():
-                self.resizeRowsToContents()
+                self._resize_text_rows_to_contents()
             # Sort out image heights.
             else:
                 height = self.viewport().width() // self.screen_ratio
@@ -136,6 +150,132 @@ class ListPreviewWidget(QtWidgets.QTableWidget, RegistryProperties):
                 for slide_index in range(len(self.service_item.slides)):
                     self.setRowHeight(slide_index, int(height))
 
+    def _text_row_height_for_html(self, html, width, font):
+        """Calculate the exact height required to render *html* within *width*.
+
+        QTableWidget.resizeRowsToContents() measures the QTableWidgetItem, not the cellWidget (QLabel).
+        When we render rich text (operator notes + lyrics) in a QLabel via setCellWidget(), the built-in
+        auto sizing can be off, leaving extra "air" below the content.
+
+        This uses QTextDocument with an explicit text width matching the column/viewport.
+        """
+        if not html or width <= 0:
+            return 1
+        doc = QtGui.QTextDocument()
+        doc.setDefaultFont(font)
+        # Keep margins tight and predictable.
+        doc.setDocumentMargin(0)
+        doc.setHtml(html)
+        doc.setTextWidth(width)
+        # QTextDocument.size() returns a QSizeF, height can be fractional.
+        height = int(math.ceil(doc.size().height()))
+        # Add a tiny safety padding for rounding and table grid/selection painting.
+        return max(1, height + 2)
+
+    def _resize_text_rows_to_contents(self):
+        """Resize rows for text items using the *cellWidget* (QLabel) rich-text metrics.
+
+        This is called on initial population and whenever the preview is resized, so line wraps
+        stay accurate and we don't leave wasted space.
+        """
+        if self._resizing_text_rows:
+            return
+        self._resizing_text_rows = True
+        try:
+            # Use the actual column width, but subtract a small safety margin.
+            # QTableWidget.viewport() excludes headers and scrollbars.
+            col_width = max(1, self.columnWidth(0) - 2)
+            for row in range(self.rowCount()):
+                widget = self.cellWidget(row, 0)
+                if isinstance(widget, QtWidgets.QLabel):
+                    # Measure the same HTML we render in the label.
+                    needed = self._text_row_height_for_html(widget.text(), col_width, widget.font())
+                    # Also respect label contents margins, if any.
+                    m = widget.contentsMargins()
+                    needed += (m.top() + m.bottom())
+                    self.setRowHeight(row, needed)
+                else:
+                    # Fallback: use the item's own size hint.
+                    item = self.item(row, 0)
+                    if item is not None:
+                        hint = item.sizeHint()
+                        if hint.isValid():
+                            self.setRowHeight(row, max(1, hint.height()))
+        finally:
+            self._resizing_text_rows = False
+
+    def _escape_html(self, value):
+        """Escape a plain text value for safe insertion into Qt rich text."""
+        return (str(value)
+                .replace('&', '&amp;')
+                .replace('<', '&lt;')
+                .replace('>', '&gt;'))
+
+    def _build_preview_rich_html(self, notes_text, slide_text, selected=False):
+        """Build the rich HTML used in Preview for a text slide.
+
+        Notes (operator-only) are styled differently from lyrics.
+        When a row is selected, the selection highlight makes dark grey text hard to read,
+        so we switch the notes color to the palette's HighlightedText color.
+        """
+        notes_text = notes_text or ''
+        slide_text = slide_text or ''
+
+        html_parts = []
+
+        if notes_text:
+            note_lines = [ln.strip() for ln in str(notes_text).splitlines() if ln.strip()]
+            if note_lines:
+                # Keep a visible '//' prefix so the operator remembers it's not projected.
+                notes_html = '<br/>'.join(
+                    self._escape_html('// ' + ln.lstrip('/').strip()) for ln in note_lines
+                )
+                if selected:
+                    note_color = self.palette().color(QtGui.QPalette.HighlightedText).name()
+                else:
+                    note_color = '#888888'
+                html_parts.append(f'<span style="color:{note_color};"><i>{notes_html}</i></span>')
+
+        if slide_text:
+            lyrics_html = '<br/>'.join(self._escape_html(ln) for ln in str(slide_text).splitlines())
+            html_parts.append(lyrics_html)
+
+        if not html_parts:
+            return ''
+
+        # Tight layout and predictable line-height.
+        return '<div style="margin:0;padding:0;line-height:1.1;">' + '<br/>'.join(html_parts) + '</div>'
+
+    def _update_preview_row_label(self, row, selected):
+        """Update the QLabel HTML for a given row based on selection state."""
+        widget = self.cellWidget(row, 0)
+        if not isinstance(widget, QtWidgets.QLabel):
+            return
+        notes_text = widget.property('openlp_preview_notes') or ''
+        slide_text = widget.property('openlp_preview_lyrics') or ''
+        widget.setText(self._build_preview_rich_html(notes_text, slide_text, selected))
+        # Recompute height to avoid clipping after wrapping/selection changes.
+        self._resize_text_rows_to_contents()
+
+    def _on_selection_changed(self):
+        """Keep operator-note contrast readable when the row highlight changes."""
+        if not self.service_item or not self.service_item.is_text():
+            return
+        selected_rows = {idx.row() for idx in self.selectionModel().selectedRows()}
+        # Update only rows that have our QLabel widget
+        for row in range(self.rowCount()):
+            widget = self.cellWidget(row, 0)
+            if isinstance(widget, QtWidgets.QLabel):
+                is_selected = row in selected_rows
+                # Avoid rebuilding if state didn't change
+                prev = widget.property('openlp_preview_selected')
+                if prev is None or bool(prev) != is_selected:
+                    widget.setProperty('openlp_preview_selected', is_selected)
+                    notes_text = widget.property('openlp_preview_notes') or ''
+                    slide_text = widget.property('openlp_preview_lyrics') or ''
+                    widget.setText(self._build_preview_rich_html(notes_text, slide_text, is_selected))
+        # Row heights may change slightly due to font metrics; keep them tight.
+        self._resize_text_rows_to_contents()
     def row_resized(self, row, old_height, new_height):
         """
         Will scale non-image slides.
@@ -194,7 +334,37 @@ class ListPreviewWidget(QtWidgets.QTableWidget, RegistryProperties):
                     row = two_line_def
                 else:
                     row += 1
-                item.setText(slide['text'])
+                # Show operator notes (Holyrics-style lines starting with //) in the preview list only.
+                # Notes are stored in the slide dict as 'notes' (added by our ServiceItem rendering changes).
+                slide_text = slide.get('text', '') or ''
+                notes_text = slide.get('notes') or slide.get('slide_notes') or ''
+                rich_html = self._build_preview_rich_html(notes_text, slide_text, selected=False)
+                if rich_html:
+                    label = QtWidgets.QLabel()
+                    # Tight layout: no extra padding/margins and align to top-left
+                    label.setContentsMargins(0, 0, 0, 0)
+                    label.setStyleSheet('QLabel { margin: 0px; padding: 0px; }')
+                    label.setWordWrap(True)
+                    label.setTextFormat(QtCore.Qt.RichText)
+                    # Store the raw parts so we can re-style on selection highlight changes
+                    label.setProperty('openlp_preview_notes', str(notes_text) if notes_text else '')
+                    label.setProperty('openlp_preview_lyrics', str(slide_text) if slide_text else '')
+                    label.setProperty('openlp_preview_selected', False)
+                    label.setText(rich_html)
+                    label.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignTop)
+                    label.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
+                    # Make sure clicks select the row, not the label
+                    label.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents, True)
+                    self.setCellWidget(slide_index, 0, label)
+                    # Keep an empty item for selection/keyboard navigation
+                    item.setText('')
+                    # Auto-fit row height to the rendered rich text (reduces wasted space)
+                    try:
+                        self.setRowHeight(slide_index, max(1, label.sizeHint().height()))
+                    except Exception:
+                        pass
+                else:
+                    item.setText('')
             else:
                 label = QtWidgets.QLabel()
                 label.setContentsMargins(4, 4, 4, 4)
@@ -242,7 +412,7 @@ class ListPreviewWidget(QtWidgets.QTableWidget, RegistryProperties):
                 self.setRowHeight(slide_index, int(slide_height))
         self.setVerticalHeaderLabels(text)
         if self.service_item.is_text():
-            self.resizeRowsToContents()
+            self._resize_text_rows_to_contents()
         self.setColumnWidth(0, self.viewport().width())
         self.change_slide(slide_number)
 

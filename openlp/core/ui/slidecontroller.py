@@ -928,6 +928,8 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                 self.new_song_menu()
                 self.toolbar.add_toolbar_widget(self.song_menu)
             for slide_index, slide in enumerate(self.service_item.display_slides):
+                # Note: slide.get('notes') (Holyrics-style // comments) are rendered in the list
+                #       by ListPreviewWidget (openlp/core/widgets/views.py) and are NOT projected.
                 if not slide['verse'].isdigit():
                     # These tags are already translated.
                     verse_def = slide['verse']
